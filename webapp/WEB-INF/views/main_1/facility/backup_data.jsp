@@ -558,10 +558,11 @@ function scaleFlow(v, label, bcf) {
   if (v > 30000) return null;
   var lbl = (label || '').toLowerCase();
   if (/c3h8/.test(lbl)) {
+    if (bcf === '11') return v;
     if (bcf === '7')  return v / 200;
-    if (bcf === '5' || bcf === '8' || bcf === '10' || bcf === '11') return v * 0.00125;
+    if (bcf === '5' || bcf === '8' || bcf === '10') return v * 0.00125;
     if (bcf === '9')  return v * 0.0049;
-    if (bcf === '12') return v * 0.1;
+    if (bcf === '12') return v;
     if (bcf === '2')  return v * 0.00152;
     if (bcf === '6')  return v * 0.01;
     return (v / 1000) * 3.1;
@@ -569,6 +570,7 @@ function scaleFlow(v, label, bcf) {
   if (/nh3/.test(lbl)) {
     if (bcf === '9')  return v / 100;
     if (bcf === '10') return v / 10;
+    if (bcf === '12') return v;
   }
   return v >= 1000 ? v / 1000 : v / 100;
 }
@@ -603,7 +605,6 @@ function renderTrendChart() {
         if (bcf === '9' && v >= 60) v = 0;
       }
       /* 온도 보정 */
-      if (bcf === '8' && /침탄.*pv|유조.*pv|침탄.*sp|유조.*sp/.test(lbl)) v = v / 10;
       if (bcf === '9' && /유조.*sp/.test(lbl))              v = v + 9;
       if (bcf === '9' && /유조.*온도|온도.*유조/.test(lbl))  v = v - 9;
       if (bcf === '7' && /유조.*온도|온도.*유조/.test(lbl))  v = v + 8;
