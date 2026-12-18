@@ -1,13 +1,9 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ include file="../common_style.jsp" %>
+<style>/* 무채색 통일 — 이 화면의 강조색(파랑)을 진회색으로, 바깥 바탕을 공통 회색으로 */
+:root{--primary:#343b45;--primary-d:#1d2530;--primary-l:#f1f3f5;--primary-m:#c7cdd4}
+html,body{background:#f3f4f6}</style>
 <style>
-/* ── 탭 ── */
-.cl-tabs { display:flex; gap:6px; margin-bottom:16px; }
-.cl-tab  { padding:7px 22px; border-radius:8px; border:1px solid var(--border);
-  background:var(--white); font-size:13px; font-weight:600;
-  cursor:pointer; transition:all .13s; color:var(--muted); }
-.cl-tab.active { background:var(--primary); color:#fff; border-color:var(--primary); }
-
 /* ── 안전재고 미만 강조 ── */
 .row-low td.qty-cell { color:var(--red) !important; font-weight:700 !important; }
 .row-low { background:#FFF5F5 !important; }
@@ -17,15 +13,14 @@
 .cat-cell { font-weight:700; background:var(--bg); text-align:center; border-right:2px solid var(--border); }
 
 /* ── 상태 뱃지 ── */
-.badge { display:inline-block; padding:2px 9px; border-radius:20px; font-size:11px; font-weight:700; white-space:nowrap; }
-.b-in  { background:#EBF8FF; color:var(--primary); border:1px solid #BEE3F8; }
-.b-out { background:#FFF5F5; color:var(--red);     border:1px solid #FEB2B2; }
+.badge { display:inline-block; padding:2px 9px; font-size:12px; font-weight:700; white-space:nowrap; }
+.b-in, .b-out { color:var(--text); }
 
 /* ── 모달 ── */
 .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.4);
   z-index:300; align-items:center; justify-content:center; }
 .modal-overlay.show { display:flex; }
-.modal-box { background:var(--white); border-radius:14px; padding:26px 28px;
+.modal-box { background:var(--white); padding:26px 28px;
   width:540px; max-width:96vw; box-shadow:0 8px 40px rgba(0,0,0,.2); max-height:92vh; overflow-y:auto; }
 .modal-box.sm { width:400px; }
 .modal-title  { font-size:15px; font-weight:700; margin-bottom:18px; }
@@ -34,15 +29,15 @@
 .modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:20px; }
 
 /* ── 액션 버튼 ── */
-.act-btns { display:flex; gap:3px; flex-wrap:nowrap; }
-.btn-xs { padding:2px 7px; font-size:11px; border-radius:4px;
+.act-btns { display:flex; gap:3px; flex-wrap:nowrap; justify-content:center; }
+/* 관리 열 — 머리 · 칸 모두 가운데 */
+#actColHd, #histActHd { text-align:center; }
+td:has(> .btn-xs) { text-align:center; }
+.btn-xs { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; padding:0; font-size:11px; border-radius:4px;
   border:1px solid var(--border); background:none; cursor:pointer; white-space:nowrap; }
-.btn-xs-in   { border-color:var(--primary); color:var(--primary); }
-.btn-xs-in:hover { background:var(--primary-l); }
-.btn-xs-out  { border-color:var(--orange); color:var(--orange); }
-.btn-xs-out:hover { background:var(--orange-l); }
-.btn-xs-edit:hover { border-color:var(--primary); color:var(--primary); }
-.btn-xs-del:hover  { border-color:var(--red); color:var(--red); background:var(--red-l); }
+.btn-xs { color:#1d2733; border-color:#c7cdd4; border-radius:2px; }
+.btn-xs:hover { background:#f1f3f5; border-color:#9aa3ad; }
+.btn-xs svg { display:block; pointer-events:none; }
 
 /* ── textarea ── */
 .form-textarea { width:100%; border:1px solid var(--border); border-radius:6px;
@@ -52,6 +47,7 @@
 
 /* ── 필터 바 ── */
 .ctrl-bar { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:14px; }
+body:not(.tablet-mode) .ctrl-bar .form-input, body:not(.tablet-mode) .ctrl-bar .form-select { height:32px; padding-top:0; padding-bottom:0; box-sizing:border-box; }
 
 /* ═══════════════════════════════════════
    태블릿 모드 토글 버튼
@@ -88,7 +84,7 @@
 }
 .cl-card-cat {
   background:#EDF2F7; color:#4A5568; border-radius:6px;
-  padding:3px 10px; font-size:11px; font-weight:700; white-space:nowrap;
+  padding:3px 10px; font-size:12px; font-weight:700; white-space:nowrap;
   flex-shrink:0;
 }
 .cl-card-name {
@@ -103,7 +99,7 @@
 .cl-card-field { display:flex; flex-direction:column; gap:3px; }
 .cl-card-field-full { grid-column:1/-1; }
 .cl-field-lbl {
-  font-size:10px; color:var(--muted); font-weight:700;
+  font-size:12px; color:var(--muted); font-weight:700;
   text-transform:uppercase; letter-spacing:.6px;
 }
 .cl-field-val { font-size:14px; font-weight:600; line-height:1.3; }
@@ -112,7 +108,7 @@
 .cl-card-remark-row {
   grid-column:1/-1;
   border-top:1px solid var(--bg); padding-top:8px; margin-top:2px;
-  font-size:11px; color:var(--muted); white-space:pre-wrap; line-height:1.5;
+  font-size:12px; color:var(--muted); white-space:pre-wrap; line-height:1.5;
 }
 .cl-card-foot {
   display:flex; gap:7px; padding:11px 16px;
@@ -125,14 +121,8 @@
   touch-action:manipulation; transition:all .12s;
   min-height:42px;
 }
-.btn-tab-in   { border-color:var(--primary); color:var(--primary); background:#EBF8FF; }
-.btn-tab-in:hover  { background:var(--primary); color:#fff; }
-.btn-tab-out  { border-color:var(--orange); color:var(--orange); background:#FFFAF0; }
-.btn-tab-out:hover { background:var(--orange); color:#fff; }
-.btn-tab-edit { border-color:#718096; color:#718096; }
-.btn-tab-edit:hover { border-color:var(--primary); color:var(--primary); background:var(--primary-l); }
-.btn-tab-del  { border-color:var(--red); color:var(--red); background:#FFF5F5; }
-.btn-tab-del:hover { background:var(--red); color:#fff; }
+.btn-tab { color:#1d2733; border-color:#c7cdd4; background:#fff; border-radius:2px; }
+.btn-tab:hover { background:#f1f3f5; border-color:#9aa3ad; }
 
 /* ═══════════════════════════════════════
    태블릿 모드: 이력 카드 그리드
@@ -180,26 +170,27 @@ body.tablet-mode .page-title { font-size:18px; }
 body.tablet-mode .card { padding:18px 20px; }
 body.tablet-mode .form-textarea { font-size:15px; min-height:70px; }
 body.tablet-mode .ctrl-bar { gap:14px; }
+
 </style>
 <body>
 <div class="page-wrap">
 
   <div class="page-header">
     <div>
-      <div class="page-title">유류, 소모재 관리대장</div>
-      <div class="page-sub">유류·소모재 재고 현황 및 입출고 이력 관리</div>
+      <div class="page-title">유류·소모재 관리대장</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap" id="headerBtns">
-      <button class="btn-tablet-toggle" id="btnTablet" onclick="toggleTabletMode()">📱 태블릿 모드</button>
-      <button class="btn-outline" onclick="openInModal(null)"  id="btnIn"  data-perm="add">📦 입고 등록</button>
-      <button class="btn-outline" onclick="openOutModal(null)" id="btnOut" data-perm="add">🔧 사용 등록</button>
-      <button class="btn-primary" onclick="openEditModal(null)" id="btnAdd" data-perm="add">＋ 항목 추가</button>
-      <button class="btn-outline" onclick="openInspectorMgr()" style="height:34px">사용자 관리</button>
+      <button class="btn-tablet-toggle" id="btnTablet" onclick="toggleTabletMode()">태블릿 모드</button>
+      <button class="btn-outline" onclick="openInModal(null)"  id="btnIn"  data-perm="add">입고 등록</button>
+      <button class="btn-outline" onclick="openOutModal(null)" id="btnOut" data-perm="add">사용 등록</button>
+      <button class="btn-primary" onclick="openEditModal(null)" id="btnAdd" data-perm="add">항목 추가</button>
+      <button class="btn-outline" onclick="openInspectorMgr()">사용자 관리</button>
     </div>
+
   </div>
 
-  <!-- 탭 -->
-  <div class="cl-tabs">
+  <!-- 화면 이동 탭 -->
+  <div class="pg-tabs cl-tabs">
     <button class="cl-tab active" onclick="showTab('stock',this)">재고 현황</button>
     <button class="cl-tab"        onclick="showTab('history',this)">입출고 이력</button>
   </div>
@@ -212,8 +203,8 @@ body.tablet-mode .ctrl-bar { gap:14px; }
         <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
           <input class="form-input" type="text" id="fKeyword" placeholder="구분·품명 검색"
                  style="width:180px" oninput="filterStock()">
-          <span id="stockCount" style="font-size:11px;color:var(--muted)"></span>
-          <button class="btn-outline btn-sm" onclick="doStockExcel()" style="height:34px">📥 재고현황 엑셀</button>
+          <span id="stockCount" style="font-size:12px;color:var(--muted)"></span>
+          <button class="btn-outline btn-sm btn-xls" onclick="doStockExcel()" style="height:32px" title="재고현황 엑셀 저장"><svg class="xls-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="m9.5 12 5 5"/><path d="m14.5 12-5 5"/></svg>XLS</button>
         </div>
       </div>
       <!-- 일반 모드: 테이블 -->
@@ -230,7 +221,7 @@ body.tablet-mode .ctrl-bar { gap:14px; }
               <th style="width:90px;text-align:center">안전재고<br><small style="font-weight:400;color:var(--muted)">수량</small></th>
               <th style="width:70px;text-align:center">단위</th>
               <th style="width:160px">비고(특이사항)</th>
-              <th style="width:140px" id="actColHd">관리</th>
+              <th style="width:120px" id="actColHd">관리</th>
             </tr>
           </thead>
           <tbody id="stockBody">
@@ -267,9 +258,9 @@ body.tablet-mode .ctrl-bar { gap:14px; }
           <label class="form-label">품명/구분</label>
           <input class="form-input" type="text" id="hKeyword" placeholder="구분·품명 검색" style="width:160px" oninput="filterHistory()">
         </div>
-        <button class="btn-primary btn-sm" style="margin-top:18px;height:34px" onclick="loadHistory()">조회</button>
-        <button class="btn-outline btn-sm" style="margin-top:18px;height:34px" onclick="doHistoryExcel()">📥 이력 엑셀</button>
-        <span id="histCount" style="margin-top:22px;font-size:11px;color:var(--muted)"></span>
+        <button class="btn-primary btn-sm" style="margin-top:18px;height:32px" onclick="loadHistory()">조회</button>
+        <button class="btn-outline btn-sm btn-xls" style="margin-top:18px;height:32px" onclick="doHistoryExcel()" title="입출고 이력 엑셀 저장"><svg class="xls-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="m9.5 12 5 5"/><path d="m14.5 12-5 5"/></svg>XLS</button>
+        <span id="histCount" style="margin-top:22px;font-size:12px;color:var(--muted)"></span>
       </div>
       <!-- 일반 모드: 테이블 -->
       <div style="overflow-x:auto" id="histTableWrap">
@@ -302,7 +293,7 @@ body.tablet-mode .ctrl-bar { gap:14px; }
 <!-- ══ 항목 추가/수정 모달 ══ -->
 <div class="modal-overlay" id="editModal">
   <div class="modal-box">
-    <div class="modal-title">🛢️ <span id="editModalTitle">항목 추가</span></div>
+    <div class="modal-title"><span id="editModalTitle">항목 추가</span></div>
     <div class="modal-grid">
       <div class="form-field">
         <label class="form-label">구분 *</label>
@@ -352,7 +343,7 @@ body.tablet-mode .ctrl-bar { gap:14px; }
 <!-- ══ 입고 모달 ══ -->
 <div class="modal-overlay" id="inModal">
   <div class="modal-box sm">
-    <div class="modal-title">📦 입고 등록</div>
+    <div class="modal-title">입고 등록</div>
     <div style="display:flex;flex-direction:column;gap:12px">
       <div class="form-field">
         <label class="form-label">품목 *</label>
@@ -381,7 +372,7 @@ body.tablet-mode .ctrl-bar { gap:14px; }
 <!-- ══ 사용(OUT) 모달 ══ -->
 <div class="modal-overlay" id="outModal">
   <div class="modal-box sm">
-    <div class="modal-title">🔧 사용 등록</div>
+    <div class="modal-title">사용 등록</div>
     <div style="display:flex;flex-direction:column;gap:12px">
       <div class="form-field">
         <label class="form-label">품목 *</label>
@@ -410,7 +401,7 @@ body.tablet-mode .ctrl-bar { gap:14px; }
 
 <!-- ══ 사용자 관리 모달 ══ -->
 <div id="inspectorModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9000;align-items:center;justify-content:center" onclick="if(event.target===this)closeInspectorMgr()">
-  <div style="background:#fff;border-radius:14px;padding:26px 28px;width:400px;max-width:96vw;box-shadow:0 8px 40px rgba(0,0,0,.25);max-height:80vh;display:flex;flex-direction:column" onclick="event.stopPropagation()">
+  <div style="background:#fff;padding:26px 28px;width:400px;max-width:96vw;box-shadow:0 8px 40px rgba(0,0,0,.25);max-height:80vh;display:flex;flex-direction:column" onclick="event.stopPropagation()">
     <div style="font-size:15px;font-weight:700;margin-bottom:16px">사용자 관리</div>
     <div style="display:flex;gap:8px;margin-bottom:14px">
       <input type="text" id="newInspectorName" class="form-input" placeholder="이름 입력" style="flex:1" onkeydown="if(event.key==='Enter')addInspector()">
@@ -468,10 +459,10 @@ function applyTabletMode() {
   var btn = document.getElementById('btnTablet');
   if (tabletMode) {
     document.body.classList.add('tablet-mode');
-    if (btn) { btn.classList.add('active'); btn.innerHTML = '💻 일반 모드'; }
+    if (btn) { btn.classList.add('active'); btn.innerHTML = '일반 모드'; }
   } else {
     document.body.classList.remove('tablet-mode');
-    if (btn) { btn.classList.remove('active'); btn.innerHTML = '📱 태블릿 모드'; }
+    if (btn) { btn.classList.remove('active'); btn.innerHTML = '태블릿 모드'; }
   }
 }
 
@@ -540,11 +531,11 @@ function renderStock(list) {
 
     var act = '<div class="act-btns">';
     if (canAdd) {
-      act += '<button class="btn-xs btn-xs-in"  onclick="openInModal(\''  + r.id + '\')">입고</button>';
-      act += '<button class="btn-xs btn-xs-out" onclick="openOutModal(\'' + r.id + '\')">사용</button>';
+      act += '<button class="btn-xs btn-xs-in" title="입고" aria-label="입고" onclick="openInModal(\''  + r.id + '\')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg></button>';
+      act += '<button class="btn-xs btn-xs-out" title="사용" aria-label="사용" onclick="openOutModal(\'' + r.id + '\')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg></button>';
     }
-    if (canEdit) act += '<button class="btn-xs btn-xs-edit" onclick="openEditModal(\'' + r.id + '\')">수정</button>';
-    if (canDel)  act += '<button class="btn-xs btn-xs-del"  onclick="deleteItem(\'' + r.id + '\',\'' + esc(r.itemName) + '\')">삭제</button>';
+    if (canEdit) act += '<button class="btn-xs btn-xs-edit" title="수정" aria-label="수정" onclick="openEditModal(\'' + r.id + '\')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button>';
+    if (canDel)  act += '<button class="btn-xs btn-xs-del" title="삭제" aria-label="삭제" onclick="deleteItem(\'' + r.id + '\',\'' + esc(r.itemName) + '\')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>';
     act += '</div>';
 
     html += '<tr class="' + rowCls + '">'
@@ -573,14 +564,14 @@ function buildStockCards(list) {
   list.forEach(function(r) {
     var low     = isLowStock(r.stockQty, r.safetyQty);
     var cardCls = low ? ' row-low' : '';
-    var lowTag  = low ? '<span class="badge b-out" style="font-size:10px;padding:2px 7px">⚠ 재고부족</span>' : '';
+    var lowTag  = low ? '<span class="badge b-out" style="font-size:12px;padding:2px 7px">재고부족</span>' : '';
 
     var foot = '<div class="cl-card-foot">';
     if (canAdd) {
-      foot += '<button class="btn-tab btn-tab-in"  onclick="openInModal(\''  + r.id + '\')">📦 입고</button>';
-      foot += '<button class="btn-tab btn-tab-out" onclick="openOutModal(\'' + r.id + '\')">🔧 사용</button>';
+      foot += '<button class="btn-tab btn-tab-in"  onclick="openInModal(\''  + r.id + '\')">입고</button>';
+      foot += '<button class="btn-tab btn-tab-out" onclick="openOutModal(\'' + r.id + '\')">사용</button>';
     }
-    if (canEdit) foot += '<button class="btn-tab btn-tab-edit" onclick="openEditModal(\'' + r.id + '\')">✏ 수정</button>';
+    if (canEdit) foot += '<button class="btn-tab btn-tab-edit" onclick="openEditModal(\'' + r.id + '\')">수정</button>';
     foot += '</div>';
 
     html += '<div class="cl-stock-card' + cardCls + '">'
@@ -603,7 +594,7 @@ function buildStockCards(list) {
       +     '<span class="cl-field-val" style="font-weight:400;color:var(--muted)">' + esc(r.packageUnit||'—') + '</span>'
       +   '</div>';
     if (r.remark) {
-      html += '<div class="cl-card-field cl-card-field-full cl-card-remark-row">📝 ' + esc(r.remark) + '</div>';
+      html += '<div class="cl-card-field cl-card-field-full cl-card-remark-row">' + esc(r.remark) + '</div>';
     }
     html += '</div>' + foot + '</div>';
   });
@@ -672,7 +663,7 @@ function renderHistory(list) {
       ? '<span style="color:var(--primary);font-weight:700">+' + esc(r.qty||'') + '</span>'
       : '<span style="color:var(--red);font-weight:700">'     + esc(r.qty||'') + '</span>';
     var act = '';
-    if (canDel) act = '<button class="btn-xs btn-xs-del" onclick="deleteHistory(' + r.id + ')">삭제</button>';
+    if (canDel) act = '<button class="btn-xs btn-xs-del" title="삭제" aria-label="삭제" onclick="deleteHistory(' + r.id + ')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>';
 
     html += '<tr>'
       + '<td style="text-align:center;color:var(--muted);font-size:12px">' + (i+1) + '</td>'
@@ -698,8 +689,8 @@ function buildHistCards(list) {
   list.forEach(function(r) {
     var isIn   = r.type === 'IN';
     var badge  = isIn
-      ? '<span class="badge b-in" style="font-size:12px;padding:3px 11px">📦 입고</span>'
-      : '<span class="badge b-out" style="font-size:12px;padding:3px 11px">🔧 사용</span>';
+      ? '<span class="badge b-in" style="font-size:12px;padding:3px 11px">입고</span>'
+      : '<span class="badge b-out" style="font-size:12px;padding:3px 11px">사용</span>';
     var qtyStr = isIn
       ? '<span style="color:var(--primary);font-size:22px;font-weight:700">+' + esc(r.qty||'') + '</span>'
       : '<span style="color:var(--red);font-size:22px;font-weight:700">'     + esc(r.qty||'') + '</span>';
@@ -714,15 +705,15 @@ function buildHistCards(list) {
       + '</div>'
       + '<div class="cl-hist-card-item">'
       +   '<div>'
-      +     '<div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:2px">' + esc(r.category||'') + '</div>'
+      +     '<div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:2px">' + esc(r.category||'') + '</div>'
       +     '<div style="font-size:16px;font-weight:700">' + esc(r.itemName||'') + '</div>'
       +   '</div>'
       +   qtyStr
       + '</div>';
     if (r.remark || r.userName) {
       html += '<div class="cl-hist-card-meta">';
-      if (r.remark)   html += '<span>📝 ' + esc(r.remark) + '</span>';
-      if (r.userName) html += '<span>👤 ' + esc(r.userName) + '</span>';
+      if (r.remark)   html += '<span>' + esc(r.remark) + '</span>';
+      if (r.userName) html += '<span>' + esc(r.userName) + '</span>';
       html += '</div>';
     }
     if (delBtn) html += '<div style="text-align:right;margin-top:2px">' + delBtn + '</div>';
@@ -956,7 +947,7 @@ function fetchInspectors(cb) {
 function renderInspectorModal() {
   var body = document.getElementById('inspectorListBody');
   if (!inspectorList.length) {
-    body.innerHTML = '<div style="padding:20px;text-align:center;color:#718096;font-size:13px">등록된 사용자가 없습니다.</div>';
+    body.innerHTML = '<div style="padding:20px;text-align:center;color:#5a6572;font-size:13px">등록된 사용자가 없습니다.</div>';
     return;
   }
   var html = '';

@@ -202,7 +202,7 @@
 }
 .btn-zoom-reset:hover { border-color: #60A5FA; color: #60A5FA; }
 .btn-zoom-reset.visible { display: inline-block; }
-.alt-hint { font-size: 10px; color: #5a6a8a; padding: 2px 8px; border: 1px dashed #2d3d5a; border-radius: 4px; }
+.alt-hint { font-size: 12px; color: #aab8d3; padding: 2px 8px; border: 1px dashed #2d3d5a; border-radius: 4px; }
 
 /* 작업지시 바 */
 .jacup-bar {
@@ -291,39 +291,236 @@
 body { font-family: 'Pretendard','Noto Sans KR','Segoe UI',sans-serif; }
 .kpi-card-val { font-family: 'Segoe UI','Noto Sans KR',sans-serif; font-variant-numeric: tabular-nums; }
 .r-table, .kpi-card-lbl, .kpi-card-sub, .tag-item, .period-btn, .tb-label { font-variant-numeric: tabular-nums; }
+
+/* ══ YM 프론트(1028_YM_START) 스타일 — 툴바 카드 · 태그 패널 (차트 영역 제외) ══ */
+html, body { background: #f3f4f6; }
+.page-wrap { padding: 20px 24px 24px !important; }
+.trend-toolbar-card {
+  flex-shrink: 0; margin-bottom: 10px; padding: 10px 12px 0;
+  background: #fff; border: 1px solid #c7cdd4; border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(20,28,38,.06), 0 2px 6px rgba(20,28,38,.04);
+}
+.trend-toolbar-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; }
+.trend-toolbar-sep { height: 1px; margin: 0 -12px; background: #e1e4e8; }
+.trend-divider { width: 1px; min-height: 22px; align-self: center; background: #e1e4e8; }
+.trend-range-group { display: flex; align-items: center; gap: 6px; color: #5a6572; }
+.trend-period-label { margin-left: auto; font-size: 12px; color: #5a6572; font-variant-numeric: tabular-nums; }
+
+/* 기간 — 묶음 버튼 */
+.trend-segmented { display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 3px; background: #f1f2f5; border: 1px solid #c7cdd4; border-radius: 2px; }
+.trend-segmented .period-btn {
+  height: 100%; padding: 0 12px; border: 0; border-radius: 2px; background: transparent;
+  font-size: 12.5px; font-weight: 400; color: #4d5966; white-space: nowrap; cursor: pointer;
+}
+.trend-segmented .period-btn:hover { background: rgba(0,0,0,.04); color: #1d2733; }
+.trend-segmented .period-btn.active { background: #343b45; color: #fff; font-weight: 500; }
+
+/* 버튼 · 입력 */
+.trend-btn {
+  height: 30px; padding: 0 12px; border: 1px solid #c7cdd4; border-radius: 2px;
+  background: #fff; color: #1d2733; font-family: inherit; font-size: 12.5px; font-weight: 400; cursor: pointer; white-space: nowrap;
+  transition: background .13s, border-color .13s;
+}
+.trend-btn:hover { background: #f5f7f9; border-color: #9aa3ad; }
+.trend-btn:focus-visible { outline: 2px solid #1d2733; outline-offset: 1px; }
+.dt-input { height: 30px; padding: 0 8px; border: 1px solid #c7cdd4; border-radius: 3px; font-family: inherit; font-size: 12px; color: #1d2733; font-variant-numeric: tabular-nums; }
+.dt-input:focus { border-color: #4d5966; }
+
+/* 실시간 표시 — 알약 없이 글자 */
+.live-badge { padding: 0; border: 0; border-radius: 0; background: none; gap: 6px; font-size: 12px; font-weight: 500; color: #1d2733; }
+.live-dot { width: 6px; height: 6px; box-shadow: none; }
+@keyframes live-pulse { 0%,100%{ opacity:1; } 50%{ opacity:.3; } }
+
+/* 설비 줄 — 밑줄 탭 */
+.trend-equip-row { flex-wrap: nowrap; gap: 12px; align-items: stretch; padding-bottom: 0; }
+.trend-row-label { align-self: center; font-size: 12px; color: #5a6572; }
+.trend-tabs { display: flex; gap: 0; flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+.equip-btn {
+  height: 36px; padding: 0 12px; border: 0; border-radius: 0; background: none;
+  box-shadow: inset 0 -2px 0 transparent; font-size: 12.5px; font-weight: 400; color: #4d5966; white-space: nowrap; cursor: pointer;
+}
+.equip-btn:hover { background: none; border-color: transparent; color: #1d2733; box-shadow: inset 0 -2px 0 #e1e4e8; }
+.equip-btn.active { background: none; color: #1d2733; font-weight: 500; box-shadow: inset 0 -2px 0 #343b45; }
+.trend-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; align-self: center; padding: 3px 0; }
+
+/* 왼쪽 태그 패널 */
+.tag-panel .card { padding: 0; background: #fff; border: 1px solid #c7cdd4; border-radius: 2px; box-shadow: 0 1px 2px rgba(20,28,38,.06), 0 2px 6px rgba(20,28,38,.04); }
+.panel-tabs { flex-direction: row; gap: 0; margin: 0; padding: 0 6px; border: 0; border-bottom: 1px solid #e1e4e8; border-radius: 0; background: none; overflow: visible; }
+.panel-tab, .panel-tab:not(:last-child) {
+  flex: 0 0 auto; height: 36px; padding: 0 8px; border: 0; border-radius: 0; background: none;
+  box-shadow: inset 0 -2px 0 transparent; font-size: 12.5px; font-weight: 400; color: #5a6572;
+}
+.panel-tab:hover:not(.active) { background: none; color: #1d2733; }
+.panel-tab.active { background: none; color: #1d2733; font-weight: 500; box-shadow: inset 0 -2px 0 #343b45; }
+.tag-search { width: calc(100% - 20px); margin: 10px 10px 8px; height: 30px; padding: 0 8px; border: 1px solid #c7cdd4; border-radius: 3px; font-family: inherit; font-size: 12.5px; }
+.tag-search:focus { border-color: #4d5966; }
+.tag-bulk { display: flex; gap: 6px; margin: 0 10px 10px; flex-shrink: 0; }
+.tag-bulk button { flex: 1; height: 28px; border: 1px solid #c7cdd4; border-radius: 2px; background: #fff; font-family: inherit; font-size: 12px; color: #4d5966; cursor: pointer; }
+.tag-bulk button:hover { background: #f5f7f9; color: #1d2733; }
+.tag-list { gap: 0; margin: 0; border-top: 1px solid #e1e4e8; }
+.tag-list::-webkit-scrollbar-thumb { border-radius: 0; }
+.tag-item { gap: 9px; padding: 7px 12px; border: 0; border-bottom: 1px solid #eceef1; border-radius: 0; background: #fff; }
+.tag-item:hover { background: #f5f7f9; border-color: transparent; }
+.tag-item.sel { background: #eef1f4; border-color: transparent; box-shadow: none; }
+.tag-item.sel:hover { background: #e7ebef; }
+.tag-item > div:nth-child(2) > div:first-child { font-size: 12.5px; font-weight: 400 !important; color: #4d5966; }
+.tag-item.sel > div:nth-child(2) > div:first-child { font-weight: 500 !important; color: #1d2733; }
+.tag-item > div:nth-child(2) > div:last-child { color: #5a6572 !important; }
+.tag-dot { width: 14px; height: 2px; border-radius: 0; }
+.tag-item:not(.sel) .tag-dot { opacity: .35; }
+/* 로트 검색 */
+.lot-ctrl { flex-direction: row; margin: 10px; }
+.lot-date { height: 30px; padding: 0 8px; border: 1px solid #c7cdd4; border-radius: 3px; font-family: inherit; }
+.lot-date:focus { border-color: #4d5966; }
+.lot-load-btn { height: 30px; padding: 0 12px; border-radius: 2px; background: #343b45; font-family: inherit; font-weight: 500; }
+.lot-load-btn:hover { background: #1d2530; }
+.lot-list { gap: 0; border-top: 1px solid #e1e4e8; }
+.lot-row { padding: 8px 12px; border: 0; border-bottom: 1px solid #eceef1; border-radius: 0; background: #fff; }
+.lot-row:hover { background: #f5f7f9; border-color: transparent; }
+.lot-row.active-lot { background: #eef1f4; border-color: transparent; box-shadow: inset 3px 0 0 #343b45; }
+.lot-time { color: #4d5966; }
+.lot-running { color: #1d2733; }
+
+/* 로트 검색 — 한 줄 한 칸: 고객사(작게) / 로트번호 ··· 설비 / 품명 / 중량 */
+.lot-ctrl { align-items: center; gap: 6px; }
+.lot-date { flex: 1; min-width: 0; }
+.lot-list::-webkit-scrollbar { width: 4px; }
+.lot-list::-webkit-scrollbar-thumb { background: #d5dae3; border-radius: 0; }
+.lot-row { padding: 8px 12px 9px; line-height: 1.35; }
+.lot-cust { margin-bottom: 1px; font-size: 11px; font-weight: 400; color: #5a6572; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lot-row .lot-num { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-weight: 400; }
+.lot-no { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 600; color: #1d2733; font-variant-numeric: tabular-nums; }
+.lot-eq { flex-shrink: 0; font-size: 11px; color: #5a6572; }
+.lot-row .lot-prod { margin-top: 2px; font-size: 11.5px; color: #4d5966; }
+.lot-kg { margin-top: 2px; font-size: 11px; color: #5a6572; font-variant-numeric: tabular-nums; }
+.lot-kg b { font-weight: 600; color: #1d2733; }
+.lot-kg:empty { display: none; }
+.lot-row.active-lot .lot-no { color: #000; }
+
+/* 실시간 표시 — 오른쪽 끝, 버튼 높이(30px)에 맞춰 글자 13px · 도넛 20px */
+.trend-period-label[hidden] { display: none; }
+.live-badge { margin-left: auto; height: 30px; gap: 7px; font-size: 13px; font-weight: 600; letter-spacing: .02em; line-height: 1; }
+.live-dot { width: 7px; height: 7px; }
+.live-badge svg { display: block; flex-shrink: 0; }
+
+/* 작업지시 · 메모 바 — 색 배경 · 앞 동그라미 없이, 버튼 모양(회색 테두리) */
+.jacup-bar, .memo-bar { padding: 6px 10px; gap: 6px; background: #fff; border: 1px solid #c7cdd4; border-radius: 2px; box-shadow: none; }
+.pill-bar-lbl { flex-shrink: 0; margin-right: 4px; font-size: 12px; font-weight: 500; color: #5a6572; }
+.jacup-pill, .memo-pill {
+  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px;
+  border: 1px solid #c7cdd4; border-radius: 2px; background: #fff;
+  font-family: inherit; font-size: 12px; font-weight: 500; color: #1d2733; cursor: pointer;
+  transition: background .13s, border-color .13s;
+}
+.jacup-pill:hover, .memo-pill:hover { background: #f5f7f9; border-color: #9aa3ad; }
+.jacup-pill:focus-visible, .memo-pill:focus-visible { outline: 2px solid #1d2733; outline-offset: 1px; }
+.jacup-pill.hidden, .memo-pill.hidden { opacity: .45; text-decoration: line-through; }
+.jacup-pill-dot, .memo-pill-dot { display: none; }
+.memo-pill-del { margin-left: 2px; font-size: 14px; color: #5a6572; }
+.memo-pill-del:hover { color: #b91c1c; }
+
+/* 툴바 왼쪽 제목 */
+.trend-title { flex-shrink: 0; margin: 0; font-size: 18px; font-weight: 700; letter-spacing: .02em; color: #1d2733; }
+
+/* ══ 현재 값 카드 — 평평한 카드 · 값은 먹색 · 평균/최저/최고를 이름표와 함께 ══ */
+.kpi-cards { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 8px; }
+.kpi-card { padding: 9px 12px 10px; background: #fff; border: 1px solid #c7cdd4; border-top: 1px solid #c7cdd4; border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(20,28,38,.06); transition: none; }
+.kpi-card:hover { box-shadow: 0 1px 2px rgba(20,28,38,.06); }
+.kpi-card-lbl { display: flex; align-items: center; gap: 7px; margin: 0 0 5px; font-size: 12px; font-weight: 500; color: #4d5966; }
+.kpi-card-lbl > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kpi-dot { flex: 0 0 auto; display: block; width: 14px; height: 3px; }
+.kpi-card-val { font-size: 22px; font-weight: 700; line-height: 1.15; color: #1d2733; letter-spacing: -.01em; }
+.kpi-card.is-na .kpi-card-val { font-size: 16px; font-weight: 500; color: #5a6572; }
+.kpi-card-sub { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; padding-top: 7px; border-top: 1px solid #e1e4e8; font-size: 12px; color: #1d2733; }
+.kpi-card-sub > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.kpi-card-sub em { font-style: normal; font-size: 12px; font-weight: 400; color: #5a6572; }
+.kpi-card-sub b { font-weight: 600; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+
+.trend-layout { grid-template-columns: 240px 1fr; }
+/* ══ 왼쪽 패널 — 탭은 반반, 선택 개수 + 전체선택/해제는 한 줄 ══ */
+.panel-tabs { padding: 0; }
+.panel-tab, .panel-tab:not(:last-child) { flex: 1 1 0; padding: 0 8px; text-align: center; font-size: 13px; }
+.tag-search { margin: 10px 10px 6px; }
+.tag-bulk { align-items: center; gap: 4px; margin: 0 10px 8px; }
+.tag-count { flex: 1; min-width: 0; font-size: 12px; color: #5a6572; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tag-bulk button { flex: 0 0 auto; height: 26px; padding: 0 10px; }
+.lot-ctrl { margin: 10px 10px 8px; }
+
+/* ══ 작업지시 바 — 오른쪽 끝에 항상 전체 해제 ══ */
+.jacup-clear { flex: 0 0 auto; margin-left: auto; height: 26px; padding: 0 12px; border: 1px solid #c7cdd4; border-radius: 0; background: #fff;
+  font-family: inherit; font-size: 12px; font-weight: 500; color: #1d2733; cursor: pointer; }
+.jacup-clear:hover { background: #f5f7f9; border-color: #9aa3ad; }
+.jacup-clear:focus-visible { outline: 2px solid #1d2733; outline-offset: 1px; }
 </style>
 <body>
 <div class="page-wrap">
 
 
-  <!-- KPI 카드 행 (상단) -->
-  <div id="kpiWrap" style="flex-shrink:0;display:none">
-    <div class="kpi-cards" id="kpiCards" style="margin-bottom:6px"></div>
+  <!-- 툴바 카드 — 위 줄: 기간 · 새로고침 / 아래 줄: 설비 · 현재 값 · 메모 · PNG · XLS -->
+  <div class="trend-toolbar-card">
+    <div class="trend-toolbar-row">
+      <span class="trend-title">트렌드</span>
+      <div class="trend-divider"></div>
+      <div class="trend-segmented">
+        <button class="period-btn" onclick="setPeriod('1h',this)">1시간</button>
+        <button class="period-btn active" onclick="setPeriod('6h',this)">6시간</button>
+        <button class="period-btn" onclick="setPeriod('24h',this)">24시간</button>
+        <button class="period-btn" onclick="setPeriod('3d',this)">3일</button>
+        <button class="period-btn" onclick="setPeriod('7d',this)">7일</button>
+      </div>
+      <div class="trend-divider"></div>
+      <div class="trend-range-group">
+        <input class="dt-input" type="datetime-local" id="fromTime">
+        <span>~</span>
+        <input class="dt-input" type="datetime-local" id="toTime">
+        <button class="trend-btn" onclick="applyCustomRange()">적용</button>
+        <button class="trend-btn" onclick="reloadChart()">새로고침</button>
+      </div>
+      <span class="live-badge" id="liveBadge">
+        <span class="live-dot"></span>
+        LIVE
+        <svg id="liveGauge" width="20" height="20" viewBox="0 0 24 24" style="transform:rotate(-90deg)">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="rgba(56,161,105,.2)" stroke-width="2.5"/>
+          <circle id="liveArc" cx="12" cy="12" r="9" fill="none" stroke="#38A169" stroke-width="2.5"
+            stroke-dasharray="56.5" stroke-dashoffset="0" stroke-linecap="round"
+            style="transition:stroke-dashoffset .9s linear"/>
+        </svg>
+      </span>
+      <span class="trend-period-label" id="periodLabel" hidden>최근 24시간</span>
+    </div>
+
+    <div class="trend-toolbar-sep"></div>
+
+    <div class="trend-toolbar-row trend-equip-row">
+      <span class="trend-row-label">설비</span>
+      <div class="trend-tabs">
+        <button class="equip-btn active" onclick="setEquip('ALL',this)">ALL</button>
+        <button class="equip-btn" onclick="setEquip('BCF1',this)">BCF1</button>
+        <button class="equip-btn" onclick="setEquip('BCF2',this)">BCF2</button>
+        <button class="equip-btn" onclick="setEquip('BCF3',this)">BCF3</button>
+        <button class="equip-btn" onclick="setEquip('BCF4',this)">BCF4</button>
+        <button class="equip-btn" onclick="setEquip('BCF5',this)">BCF5</button>
+        <button class="equip-btn" onclick="setEquip('BCF6',this)">BCF6</button>
+        <button class="equip-btn" onclick="setEquip('BCF7',this)">BCF7</button>
+        <button class="equip-btn" onclick="setEquip('BCF8',this)">BCF8</button>
+        <button class="equip-btn" onclick="setEquip('BCF9',this)">BCF9</button>
+        <button class="equip-btn" onclick="setEquip('BCF10',this)">BCF10</button>
+        <button class="equip-btn" onclick="setEquip('BCF11',this)">BCF11</button>
+        <button class="equip-btn" onclick="setEquip('BCF12',this)">BCF12</button>
+      </div>
+      <div class="trend-actions">
+        <button class="trend-btn" id="kpiToggleBtn" onclick="toggleKpi()">현재 값</button>
+        <button class="trend-btn" onclick="openMemoModal()" data-perm="add">메모</button>
+        <button class="trend-btn" onclick="saveChartPng()" title="차트 PNG 캡쳐">PNG</button>
+        <button class="trend-btn btn-xls" onclick="saveChartXls()" title="엑셀 저장"><svg class="xls-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="m9.5 12 5 5"/><path d="m14.5 12-5 5"/></svg>XLS</button>
+      </div>
+    </div>
   </div>
-  <!-- 설비 탭 + KPI 토글 (같은 행) -->
-  <div class="equip-tabs" style="margin-bottom:10px;flex-shrink:0">
-    <span style="font-size:11px;font-weight:700;color:var(--muted);align-self:center;margin-right:4px">설비</span>
-    <button class="equip-btn active" onclick="setEquip('ALL',this)">ALL</button>
-    <button class="equip-btn" onclick="setEquip('BCF1',this)">BCF1</button>
-    <button class="equip-btn" onclick="setEquip('BCF2',this)">BCF2</button>
-    <button class="equip-btn" onclick="setEquip('BCF3',this)">BCF3</button>
-    <button class="equip-btn" onclick="setEquip('BCF4',this)">BCF4</button>
-    <button class="equip-btn" onclick="setEquip('BCF5',this)">BCF5</button>
-    <button class="equip-btn" onclick="setEquip('BCF6',this)">BCF6</button>
-    <button class="equip-btn" onclick="setEquip('BCF7',this)">BCF7</button>
-    <button class="equip-btn" onclick="setEquip('BCF8',this)">BCF8</button>
-    <button class="equip-btn" onclick="setEquip('BCF9',this)">BCF9</button>
-    <button class="equip-btn" onclick="setEquip('BCF10',this)">BCF10</button>
-    <button class="equip-btn" onclick="setEquip('BCF11',this)">BCF11</button>
-    <button class="equip-btn" onclick="setEquip('BCF12',this)">BCF12</button>
-    <button id="kpiToggleBtn" onclick="toggleKpi()"
-      style="margin-left:auto;padding:2px 10px;border-radius:6px;border:1px solid var(--border);
-             background:var(--white);font-size:11px;font-weight:700;color:var(--muted);
-             cursor:pointer;transition:all .13s;white-space:nowrap"
-      onmouseover="this.style.borderColor='var(--primary)';this.style.color='var(--primary)'"
-      onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">
-      ▼ KPI 펼치기
-    </button>
+
+  <!-- KPI 카드 행 -->
+  <div id="kpiWrap" style="flex-shrink:0;display:none">
+    <div class="kpi-cards" id="kpiCards" style="margin-bottom:10px"></div>
   </div>
 
   <div class="trend-layout">
@@ -334,15 +531,16 @@ body { font-family: 'Pretendard','Noto Sans KR','Segoe UI',sans-serif; }
         <!-- 탭 -->
         <div class="panel-tabs">
           <button class="panel-tab active" id="tabTag" onclick="switchPanelTab('tag')">태그 선택</button>
-          <button class="panel-tab" id="tabLot" onclick="switchPanelTab('lot')">🔍 로트 검색</button>
+          <button class="panel-tab" id="tabLot" onclick="switchPanelTab('lot')">로트 검색</button>
         </div>
 
         <!-- 태그 뷰 -->
         <div id="tagView" style="display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden">
-          <input class="tag-search" id="tagSearch" placeholder="태그 검색..." oninput="filterTags()">
-          <div style="display:flex;gap:6px;margin:8px 0;flex-shrink:0">
-            <button class="btn-outline btn-sm" onclick="selectAll(true)">전체 선택</button>
-            <button class="btn-outline btn-sm" onclick="selectAll(false)">전체 해제</button>
+          <input class="tag-search" id="tagSearch" placeholder="태그 검색" oninput="filterTags()">
+          <div class="tag-bulk">
+            <span class="tag-count" id="tagCount"></span>
+            <button onclick="selectAll(true)">전체선택</button>
+            <button onclick="selectAll(false)">전체해제</button>
           </div>
           <div class="tag-list" id="tagList">
             <div style="text-align:center;padding:20px;color:var(--muted);font-size:12px">로딩 중…</div>
@@ -364,37 +562,6 @@ body { font-family: 'Pretendard','Noto Sans KR','Segoe UI',sans-serif; }
 
     <!-- ══ 우측 차트 패널 ══ -->
     <div class="chart-panel">
-
-      <!-- 툴바 -->
-      <div class="toolbar-box">
-        <button class="period-btn" onclick="setPeriod('1h',this)">1시간</button>
-        <button class="period-btn active" onclick="setPeriod('6h',this)">6시간</button>
-        <button class="period-btn" onclick="setPeriod('24h',this)">24시간</button>
-        <button class="period-btn" onclick="setPeriod('3d',this)">3일</button>
-        <button class="period-btn" onclick="setPeriod('7d',this)">7일</button>
-        <div class="tb-sep"></div>
-        <span class="tb-label">FROM</span>
-        <input class="dt-input" type="datetime-local" id="fromTime">
-        <span class="tb-label">TO</span>
-        <input class="dt-input" type="datetime-local" id="toTime">
-        <button class="period-btn" onclick="applyCustomRange()" style="background:var(--primary);color:#fff;border-color:var(--primary)">적용</button>
-        <div class="tb-sep"></div>
-        <span class="live-badge" id="liveBadge">
-          <span class="live-dot"></span>
-          LIVE
-          <svg id="liveGauge" width="24" height="24" style="transform:rotate(-90deg)">
-            <circle cx="12" cy="12" r="9" fill="none" stroke="rgba(56,161,105,.2)" stroke-width="2.5"/>
-            <circle id="liveArc" cx="12" cy="12" r="9" fill="none" stroke="#38A169" stroke-width="2.5"
-              stroke-dasharray="56.5" stroke-dashoffset="0" stroke-linecap="round"
-              style="transition:stroke-dashoffset .9s linear"/>
-          </svg>
-        </span>
-        <button class="btn-primary" onclick="reloadChart()">↺ 갱신</button>
-        <button class="btn-outline btn-sm" onclick="openMemoModal()" style="border-color:rgba(128,90,213,.5);color:#553C9A" data-perm="add">+ 메모</button>
-        <button class="btn-outline btn-sm" onclick="saveChartPng()" title="차트 PNG 캡쳐" style="border-color:rgba(59,130,246,.5);color:#1D4ED8">&#128247; 캡쳐</button>
-        <button class="btn-outline btn-sm" onclick="saveChartXls()" title="엑셀 저장" style="border-color:rgba(34,197,94,.5);color:#166534">&#128202; 엑셀</button>
-        <span style="margin-left:auto;font-size:11px;color:var(--muted)" id="periodLabel">최근 24시간</span>
-      </div>
 
       <!-- 작업지시 바 -->
       <div class="jacup-bar" id="jacupBar"></div>
@@ -705,6 +872,21 @@ function renderTagList() {
   });
   document.getElementById('tagList').innerHTML = html ||
     '<div style="text-align:center;padding:10px;color:var(--muted);font-size:12px">태그 없음</div>';
+  updateTagCount();
+}
+
+/* 선택 n / 전체 m (설비 필터 기준) */
+function updateTagCount() {
+  var n = 0, s = 0;
+  tags.forEach(function(t) {
+    var teq = getEquipFromTag(t);
+    if (curEquip !== 'ALL' && teq !== curEquip) return;
+    var tn = (t.colName || t.tagName || '').toLowerCase();
+    if (/11.*kg|kg.*11/.test(tn) || tn.indexOf('11_kg') !== -1) return;
+    n++; if (selTags[t.colName]) s++;
+  });
+  var el = document.getElementById('tagCount');
+  if (el) el.textContent = '선택 ' + s + ' / ' + n;
 }
 
 function filterTags() { renderTagList(); }
@@ -713,6 +895,7 @@ function toggleTag(colName) {
   selTags[colName] = !selTags[colName];
   var el = document.getElementById('ti_'+colName);
   if (el) el.classList.toggle('sel', selTags[colName]);
+  updateTagCount();
   reloadChart();
 }
 
@@ -895,9 +1078,9 @@ function buildKpiCards(selList, rows) {
     var dec    = cp ? 3 : (isFlow ? 2 : 1);
 
     if (!vals.length) {
-      html += '<div class="kpi-card" style="border-top-color:'+color+'">'
-            + '<div class="kpi-card-lbl" title="'+name+'">'+name+'</div>'
-            + '<div class="kpi-card-val" style="color:var(--muted)">N/A</div>'
+      html += '<div class="kpi-card is-na">'
+            + '<div class="kpi-card-lbl" title="'+name+'"><i class="kpi-dot" style="background:'+color+'"></i><span>'+name+'</span></div>'
+            + '<div class="kpi-card-val">N/A</div>'
             + '</div>';
       return;
     }
@@ -907,13 +1090,13 @@ function buildKpiCards(selList, rows) {
     var mn   = Math.min.apply(null, vals);
     var mx   = Math.max.apply(null, vals);
 
-    html += '<div class="kpi-card" style="border-top-color:'+color+'">'
-          + '<div class="kpi-card-lbl" title="'+name+'">'+name+'</div>'
-          + '<div class="kpi-card-val" style="color:'+color+'">'+last.toFixed(dec)+'</div>'
+    html += '<div class="kpi-card">'
+          + '<div class="kpi-card-lbl" title="'+name+'"><i class="kpi-dot" style="background:'+color+'"></i><span>'+name+'</span></div>'
+          + '<div class="kpi-card-val">'+last.toFixed(dec)+'</div>'
           + '<div class="kpi-card-sub">'
-          + '  <span>avg <b>'+avg.toFixed(dec)+'</b></span>'
-          + '  <span class="kpi-sub-mn">↓'+mn.toFixed(dec)+'</span>'
-          + '  <span class="kpi-sub-mx">↑'+mx.toFixed(dec)+'</span>'
+          + '  <span><em>평균</em><b>'+avg.toFixed(dec)+'</b></span>'
+          + '  <span><em>최저</em><b>'+mn.toFixed(dec)+'</b></span>'
+          + '  <span><em>최고</em><b>'+mx.toFixed(dec)+'</b></span>'
           + '</div>'
           + '</div>';
   });
@@ -1089,7 +1272,7 @@ function buildMainChart(selList, rows) {
     exporting: {
       enabled: true,
       fallbackToExportServer: false,
-      buttons: { contextButton: { menuItems: ['downloadPNG','downloadSVG','separator','downloadCSV','downloadXLS'] } }
+      buttons: { contextButton: { enabled: false } }  /* 우측 상단 햄버거 메뉴 제거 (엑셀 버튼의 mainChart.downloadXLS()는 그대로 동작) */
     },
     credits: { enabled: false },
     series: series
@@ -1106,7 +1289,7 @@ var kpiOpen = false;
 function toggleKpi() {
   kpiOpen = !kpiOpen;
   document.getElementById('kpiWrap').style.display = kpiOpen ? 'block' : 'none';
-  document.getElementById('kpiToggleBtn').textContent = kpiOpen ? '▲ KPI 접기' : '▼ KPI 펼치기';
+  document.getElementById('kpiToggleBtn').textContent = kpiOpen ? '현재 값 접기' : '현재 값';
   if (mainChart) mainChart.reflow();
 }
 
@@ -1358,10 +1541,10 @@ function renderLotList(rows) {
     div.dataset.equt  = equtCd;
     div.dataset.idx   = i;
 
-    div.innerHTML = (custNm ? '<div class="lot-prod" style="color:var(--orange);font-weight:700">' + esc(custNm) + '</div>' : '')
-      + '<div class="lot-num">' + esc(num) + (equtTag ? ' <span style="font-size:10px;font-weight:600;color:var(--primary)">· ' + esc(equtTag) + '</span>' : '') + '</div>'
+    div.innerHTML = (custNm ? '<div class="lot-cust">' + esc(custNm) + '</div>' : '')
+      + '<div class="lot-num"><span class="lot-no">' + esc(num) + '</span>' + (equtTag ? '<span class="lot-eq">' + esc(equtTag) + '</span>' : '') + '</div>'
       + (prodNm  ? '<div class="lot-prod">' + esc(prodNm) + '</div>' : '')
-      + (isB11   ? '<div class="lot-prod" id="kgRow_' + i + '" style="color:var(--primary)">&#9888; 조회 중…</div>' : '');
+      + (isB11   ? '<div class="lot-kg" id="kgRow_' + i + '">중량 조회 중…</div>' : '');
       /* 하단 2줄 제거: 품번(prodNum), 시간(lot-time) */
 
     div.addEventListener('click', function() { selectLot(this); });
@@ -1432,17 +1615,26 @@ function renderJacupPills() {
   var bar = document.getElementById('jacupBar');
   if (!jacups.length) { bar.style.display = 'none'; return; }
   bar.style.display = 'flex';
-  var html = '<span style="font-size:11px;font-weight:700;color:var(--orange);flex-shrink:0;margin-right:2px">작업지시</span>';
+  var html = '<span class="pill-bar-lbl">작업지시</span>';
   jacups.forEach(function(j){
     var key = j.WORK_INDCT_NUM;
     var vis = jacupVisible[key] !== false;
     var lbl = esc(key || '');
-    html += '<span class="jacup-pill'+(vis?'':' hidden')+'" onclick="toggleJacup(\''+key+'\')">'
-          + '<span class="jacup-pill-dot"></span>'
+    html += '<button type="button" class="jacup-pill'+(vis?'':' hidden')+'" onclick="toggleJacup(\''+key+'\')">'
           + lbl
-          + '</span>';
+          + '</button>';
   });
+  var anyVisible = jacups.some(function(j){ return jacupVisible[j.WORK_INDCT_NUM] !== false; });
+  html += '<button type="button" class="jacup-clear" onclick="clearAllJacup()">' + (anyVisible ? '전체 해제' : '전체 표시') + '</button>';
   bar.innerHTML = html;
+}
+
+/* 작업지시 LOT 선 전체 해제 / 다시 전체 표시 */
+function clearAllJacup() {
+  var anyVisible = jacups.some(function(j){ return jacupVisible[j.WORK_INDCT_NUM] !== false; });
+  jacups.forEach(function(j){ jacupVisible[j.WORK_INDCT_NUM] = !anyVisible; });
+  renderJacupPills();
+  applyJacupToChart();
 }
 
 function applyJacupToChart() {
@@ -1481,10 +1673,10 @@ function applyJacupToChart() {
       label: {
         useHTML: true,
         text: '<span class="cht-jacup-lbl">'
-            + (j.CUST_NM  ? '&#127968; ' + esc(j.CUST_NM) + '<br>' : '')
+            + (j.CUST_NM  ? esc(j.CUST_NM) + '<br>' : '')
             + (j.PROD_NM  ? '<span style="font-size:11px;font-weight:500">' + esc(j.PROD_NM) + '</span><br>' : '')
             + '<span style="font-size:10px;font-weight:600;opacity:.82;letter-spacing:.3px">' + esc(key||'') + '</span>'
-            + (kgStr ? '<br><span style="font-size:11px;font-weight:700">&#9878; ' + kgStr + '</span>' : '')
+            + (kgStr ? '<br><span style="font-size:11px;font-weight:700">중량 ' + kgStr + '</span>' : '')
             + '</span>',
         rotation: 0, align: 'left', x: 3, y: 14
       }
@@ -1531,7 +1723,7 @@ function loadKgForBcf11Lots(lotRows) {
         } else {
           v = parseFloat(closest['11_kg'] !== undefined ? closest['11_kg'] : closest['11_KG']);
         }
-        if (!isNaN(v) && v > 0) el.innerHTML = '&#9878; <b>' + v.toFixed(1) + ' kg</b>';
+        if (!isNaN(v) && v > 0) el.innerHTML = '중량 <b>' + v.toFixed(1) + ' kg</b>';
         else el.textContent = '';
       })
       .catch(function(){ var el = document.getElementById(spanId); if (el) el.textContent = ''; });
@@ -1627,14 +1819,13 @@ function renderMemoPills() {
   var bar = document.getElementById('memoBar');
   if (!memos.length) { bar.style.display = 'none'; return; }
   bar.style.display = 'flex';
-  var html = '<span style="font-size:11px;font-weight:700;color:var(--muted);flex-shrink:0;margin-right:2px">메모</span>';
+  var html = '<span class="pill-bar-lbl">메모</span>';
   memos.forEach(function(m){
     var vis = memoVisible[m.tcCnt] !== false;
-    html += '<span class="memo-pill'+(vis?'':' hidden')+'" onclick="toggleMemo('+m.tcCnt+')">'
-          + '<span class="memo-pill-dot"></span>'
+    html += '<button type="button" class="memo-pill'+(vis?'':' hidden')+'" onclick="toggleMemo('+m.tcCnt+')">'
           + esc(m.tcName||'')
           + ((!window.__PERMS || !window.__PERMS['trend'] || window.__PERMS['trend'].canDel !== 'N') ? '<span class="memo-pill-del" title="삭제" onclick="event.stopPropagation();deleteMemo('+m.tcCnt+')">&#x00D7;</span>' : '')
-          + '</span>';
+          + '</button>';
   });
   bar.innerHTML = html;
 }
@@ -1663,7 +1854,7 @@ function applyMemosToChart() {
         text: '<span class="cht-memo-lbl">'
             + esc(m.tcName||'')
             + (m.tcDesc ? '<br><span style="font-weight:400;font-size:9px;opacity:.92">' + esc(m.tcDesc) + '</span>' : '')
-            + (m.tcUserName ? '<br><span style="font-weight:500;font-size:9px;opacity:.75">&#128100; ' + esc(m.tcUserName) + '</span>' : '')
+            + (m.tcUserName ? '<br><span style="font-weight:500;font-size:9px;opacity:.75">' + esc(m.tcUserName) + '</span>' : '')
             + '</span>',
         rotation: 0,
         align: 'left',

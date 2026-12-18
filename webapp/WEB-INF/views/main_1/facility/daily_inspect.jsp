@@ -1,5 +1,8 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ include file="../common_style.jsp" %>
+<style>/* 무채색 통일 — 이 화면의 강조색(파랑)을 진회색으로, 바깥 바탕을 공통 회색으로 */
+:root{--primary:#343b45;--primary-d:#1d2530;--primary-l:#f1f3f5;--primary-m:#c7cdd4}
+html,body{background:#f3f4f6}</style>
 <style>
 .ctrl-bar { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px; }
 
@@ -7,7 +10,7 @@
   display:flex; gap:16px; flex-wrap:wrap; align-items:center;
   padding:10px 0 12px; border-bottom:1px solid var(--border); margin-bottom:0; font-size:13px;
 }
-.signer-row label { font-size:11px; color:var(--muted); font-weight:600; margin-right:4px; }
+.signer-row label { font-size:12px; color:var(--muted); font-weight:600; margin-right:4px; }
 
 .matrix-wrap { overflow-x:auto; }
 .matrix-table {
@@ -15,19 +18,19 @@
 }
 .matrix-table th {
   background:var(--bg); padding:6px 4px; text-align:center;
-  font-size:11px; font-weight:700; color:var(--muted);
+  font-size:12px; font-weight:700; color:var(--muted);
   border:1px solid var(--border); white-space:nowrap;
   position:sticky; top:0; z-index:2;
 }
 .matrix-table th.item-col { text-align:left; min-width:130px; position:sticky; left:0; z-index:3; }
 .matrix-table th.std-col  { text-align:left; min-width:140px; }
 .matrix-table th.img-col  { min-width:60px; width:60px; }
-.matrix-table th.day-hd   { min-width:116px; font-size:12px; color:var(--primary);
-                             background:#EBF8FF; border-bottom:none; }
-.matrix-table th.day-hd.today-col { background:#BEE3F8; }
-.matrix-table th.sh-hd    { min-width:58px; width:58px; font-size:11px; font-weight:700;
-                             background:var(--bg); border-top:none; }
-.matrix-table th.sh-hd.today-col { background:#EBF8FF; }
+.matrix-table th.day-hd   { min-width:116px; font-size:12px; color:#1d2733;
+                             background:#e9edf1; border-bottom:none; }
+.matrix-table th.day-hd.today-col { background:#d3d9e0; }
+.matrix-table th.sh-hd    { min-width:58px; width:58px; font-size:12px; font-weight:700;
+                             background:#f5f7f9; border-top:none; }
+.matrix-table th.sh-hd.today-col { background:#e9edf1; }
 
 .matrix-table td {
   padding:0; border:1px solid var(--border); vertical-align:middle;
@@ -39,9 +42,9 @@
 .matrix-table td.item-std { padding:6px 10px; color:var(--muted); font-size:12px; }
 .matrix-table td.img-cell { padding:4px 6px; text-align:center; vertical-align:middle; }
 .matrix-table td.sh-cell  { padding:2px !important; }
-.matrix-table td.today-col { background:#EBF8FF !important; }
-.matrix-table tbody tr:hover td { background:var(--primary-l); }
-.matrix-table tbody tr:hover td.item-name { background:var(--primary-l); }
+.matrix-table td.today-col { background:#f1f4f7 !important; }
+.matrix-table tbody tr:hover td { background:#f5f7f9; }
+.matrix-table tbody tr:hover td.item-name { background:#f5f7f9; }
 
 /* 수치 입력 */
 .val-input {
@@ -49,27 +52,27 @@
   text-align:center; font-size:13px; font-weight:600;
   color:var(--text); outline:none;
 }
-.val-input:focus { background:#EBF8FF; border-radius:3px; }
-.val-input.has-val { background:#F0FFF4; color:#276749; }
-.val-input[data-shift="N"].has-val { background:#FEFCBF; color:#744210; }
+.val-input:focus { background:#fff; box-shadow:inset 0 0 0 2px #5a6572; }
+.val-input.has-val { background:transparent; color:#1d2733; }
+.val-input[data-shift="N"].has-val { background:transparent; color:#1d2733; }
 .val-input.is-check { font-size:17px !important; font-weight:900 !important;
-  color:var(--green) !important; background:#F0FFF4 !important; }
+  color:#2e9e5b !important; background:transparent !important; }
 
 /* 편집 모드 */
 .edit-item-btns { display:none; gap:4px; padding:2px 4px; }
 .edit-item-btns.show { display:flex; }
-.eib { padding:2px 6px; font-size:10px; border-radius:4px; border:1px solid var(--border);
+.eib { padding:2px 6px; font-size:12px; border:1px solid var(--border);
   background:none; cursor:pointer; }
 .eib-edit:hover { border-color:var(--primary); color:var(--primary); }
 .eib-del:hover  { border-color:var(--red); color:var(--red); background:var(--red-l); }
-.eib-type       { border-color:#7C3AED; color:#7C3AED; }
-.eib-type:hover { background:#EDE9FE; }
-.eib-type.active{ background:#7C3AED !important; color:#fff !important; }
+.eib-type       { border-color:#4d5966; color:#4d5966; }
+.eib-type:hover { background:#e9edf1; }
+.eib-type.active{ background:#1d2733 !important; color:#fff !important; }
 
 /* OX 행 강조 */
-.row-ox td            { background:#EDE9FE !important; }
-.row-ox td.item-name  { background:#EDE9FE !important; }
-.row-ox td.today-col  { background:#D9D3FC !important; }
+.row-ox td            { background:transparent; }
+.row-ox td.item-name  { background:var(--white); }
+.row-ox td.today-col  { background:#f1f4f7 !important; }
 
 /* OX 드롭다운 */
 .ox-select {
@@ -78,43 +81,43 @@
   color:var(--text); outline:none; cursor:pointer;
   -webkit-appearance:none; appearance:none;
 }
-.ox-select:focus { background:#DDD6FE; border-radius:3px; }
-.ox-select.has-o { background:#D1FAE5 !important; color:#065F46 !important; }
-.ox-select.has-x { background:#FEE2E2 !important; color:#991B1B !important; }
+.ox-select:focus { background:#fff; box-shadow:inset 0 0 0 2px #5a6572; }
+.ox-select.has-o { background:transparent !important; color:#1f8a4c !important; }
+.ox-select.has-x { background:transparent !important; color:#c0392b !important; }
 
 .action-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; align-items:center; }
-.status-badge { font-size:11px; padding:2px 8px; border-radius:10px; font-weight:600; }
-.status-DONE { background:var(--green-l); color:var(--green); border:1px solid #9AE6B4; }
-.status-TEMP { background:var(--orange-l); color:var(--orange); border:1px solid #FBD38D; }
+.status-badge { font-size:12px; padding:2px 8px; font-weight:600; }
+.status-DONE { color:var(--text); }
+.status-TEMP { color:var(--orange); }
 
-.legend { display:flex; gap:10px; font-size:11px; color:var(--muted); align-items:center; flex-wrap:wrap; }
+.legend { display:flex; gap:10px; font-size:12px; color:var(--muted); align-items:center; flex-wrap:wrap; }
 
 /* 모달 */
 .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.4);
   z-index:200; align-items:center; justify-content:center; }
 .modal-overlay.show { display:flex; }
-.modal-box { background:var(--white); border-radius:14px; padding:24px 28px;
+.modal-box { background:var(--white); padding:24px 28px;
   width:420px; max-width:96vw; box-shadow:0 8px 40px rgba(0,0,0,.18); }
 .modal-title { font-size:15px; font-weight:700; margin-bottom:16px; }
-.modal-notice { font-size:11px; color:var(--orange); margin-bottom:14px;
-  padding:7px 10px; background:var(--orange-l); border-radius:6px; }
+.modal-notice { font-size:12px; color:var(--orange); margin-bottom:14px;
+  padding:7px 10px; border:1px solid var(--border); }
 .modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:20px; }
 
 /* 이미지 */
 .img-thumb {
-  width:48px; height:36px; object-fit:cover; border-radius:4px;
+  width:48px; height:36px; object-fit:cover;
   cursor:pointer; border:1px solid var(--border); display:block; margin:0 auto 2px;
 }
 .img-thumb:hover { opacity:.8; }
 .img-upload-btn {
-  font-size:11px; padding:1px 6px; border:1px dashed var(--border);
-  border-radius:4px; background:none; cursor:pointer; color:var(--muted);
+  font-size:12px; padding:1px 6px; border:1px dashed var(--border);
+  background:none; cursor:pointer; color:var(--muted);
   display:none; margin:0 auto;
 }
 .img-upload-btn:hover { border-color:var(--primary); color:var(--primary); }
 .edit-mode .img-upload-btn { display:block; }
 #imgPreviewModal .modal-box { width:min(960px,92vw); text-align:center; }
-#imgPreviewModal img { max-width:100%; max-height:82vh; border-radius:8px; }
+#imgPreviewModal img { max-width:100%; max-height:82vh; }
 
 @media (max-width:640px) {
   .hide-mobile { display:none !important; }
@@ -126,27 +129,33 @@
   .page-header > div:last-child { flex-wrap:wrap; gap:6px; width:100%; }
   .page-header > div:last-child button { flex:1; }
 }
+
+/* ── 화면은 고정, 표 안에서만 스크롤(머리 두 줄과 점검항목 열은 고정) ── */
+.page-wrap { display:flex; flex-direction:column; height:100vh; height:100dvh; overflow:hidden; }
+.page-wrap > .page-header, .page-wrap > .ctrl-bar { flex-shrink:0; }
+#inspCard { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+#inspCard .matrix-wrap { flex:1 1 auto; min-height:0; overflow:auto; margin-top:4px; scrollbar-width:thin; scrollbar-color:#c3c9d0 transparent; }
+#inspCard .action-row { flex-shrink:0; }
 </style>
 <body>
 <div class="page-wrap">
   <div class="page-header">
     <div>
       <div class="page-title">일상점검일지</div>
-      <div class="page-sub" id="pageSubTitle">설비를 선택하세요</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn-outline" onclick="openTabletMode()">📱 태블릿 모드</button>
-      <button class="btn-outline" onclick="toggleEditMode()" id="editModeBtn">✏️ 항목 편집</button>
-      <button class="btn-outline" onclick="doExport()">📥 엑셀 출력</button>
-      <label class="btn-outline" style="cursor:pointer;margin:0">
-        📤 엑셀 가져오기<input type="file" id="importFile" accept=".xlsx" style="display:none" onchange="doImport(this)">
+      <button class="btn-outline" onclick="openTabletMode()">태블릿 모드</button>
+      <button class="btn-outline" onclick="toggleEditMode()" id="editModeBtn">항목 편집</button>
+      <button class="btn-outline btn-xls" onclick="doExport()" title="엑셀 저장"><svg class="xls-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="m9.5 12 5 5"/><path d="m14.5 12-5 5"/></svg>XLS</button>
+      <label class="btn-outline btn-xls" style="cursor:pointer;margin:0" title="엑셀 파일 가져오기">
+        <svg class="xls-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="m9.5 12 5 5"/><path d="m14.5 12-5 5"/></svg>XLS 가져오기<input type="file" id="importFile" accept=".xlsx" style="display:none" onchange="doImport(this)">
       </label>
-      <button class="btn-outline" onclick="openInspectorMgr()">👤 사용자 관리</button>
-      <button class="btn-primary" onclick="saveDone()">✅ 점검완료</button>
+      <button class="btn-outline" onclick="openInspectorMgr()">사용자 관리</button>
+      <button class="btn-primary" onclick="saveDone()">점검완료</button>
     </div>
-  </div>
 
-  <div class="card ctrl-bar" style="padding:10px 16px;margin-bottom:12px">
+    <div class="tb-sep"></div>
+    <div class="ctrl-bar tb-row2">
     <div class="form-field">
       <label class="form-label">점검월</label>
       <input class="form-input" type="month" id="selYm" style="width:140px">
@@ -161,7 +170,7 @@
       </select>
     </div>
     <button class="btn-primary btn-sm" style="margin-top:18px;height:34px" onclick="loadData()">조회</button>
-    <span id="statusBadge" class="status-badge status-TEMP" style="margin-left:auto;align-self:center">임시저장</span>
+  </div>
   </div>
 
   <div class="card" id="inspCard">
@@ -178,8 +187,8 @@
     </div>
 
     <div class="action-row">
-      <button class="btn-outline btn-sm edit-col" style="display:none" onclick="openItemModal(null)">＋ 항목 추가</button>
-      <span style="font-size:11px;color:var(--muted);margin-left:auto" id="savedMsg"></span>
+      <button class="btn-outline btn-sm edit-col" style="display:none" onclick="openItemModal(null)">항목 추가</button>
+      <span style="font-size:12px;color:var(--muted);margin-left:auto" id="savedMsg"></span>
     </div>
   </div>
 </div>
@@ -198,7 +207,7 @@
 <!-- 사용자 관리 모달 -->
 <div id="inspectorModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2000;justify-content:center;align-items:center">
   <div style="background:var(--bg);border-radius:8px;padding:24px;width:360px;max-height:80vh;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 32px rgba(0,0,0,.2)">
-    <div style="font-size:16px;font-weight:700">👤 점검자 관리</div>
+    <div style="font-size:16px;font-weight:700">점검자 관리</div>
     <div style="display:flex;gap:8px">
       <input class="form-input" type="text" id="newInspectorName" placeholder="점검자 이름" style="flex:1"
              onkeydown="if(event.key==='Enter')addInspector()">
@@ -267,7 +276,6 @@ function loadData(){
       if (d.inspectors) inspectorList = d.inspectors;
       setStatusBadge(d.status || 'TEMP');
       var ymFmt = selYm.substring(0,4) + '년 ' + parseInt(selYm.substring(4)) + '월';
-      document.getElementById('pageSubTitle').textContent = selEquip + ' · ' + ymFmt;
       renderMatrix(d);
     })
     .catch(function(){ alert('데이터 로드 실패'); });
@@ -302,7 +310,7 @@ function renderMatrix(d){
   if(!items.length){
     document.getElementById('matrixBody').innerHTML =
       '<tr><td colspan="' + (days*2+3) + '" style="text-align:center;padding:40px;color:var(--muted)">'
-      + '우상단 <strong>✏️ 항목 편집</strong> → <strong>＋ 항목 추가</strong> 로 항목을 등록하세요.'
+      + '우상단 <strong>항목 편집</strong> → <strong>항목 추가</strong> 로 항목을 등록하세요.'
       + '</td></tr>';
     return;
   }
@@ -526,7 +534,7 @@ function toggleInputType(itemId) {
 function toggleEditMode(){
   editMode = !editMode;
   var btn = document.getElementById('editModeBtn');
-  btn.textContent       = editMode ? '📋 편집 완료' : '✏️ 항목 편집';
+  btn.textContent       = editMode ? '편집 완료' : '항목 편집';
   btn.style.background  = editMode ? 'var(--primary-l)' : '';
   btn.style.borderColor = editMode ? 'var(--primary)'   : '';
   btn.style.color       = editMode ? 'var(--primary)'   : '';
@@ -605,13 +613,14 @@ function delItem(itemId){
 
 function setStatusBadge(st){
   var badge = document.getElementById('statusBadge');
+  if (!badge) return;
   badge.textContent = st==='DONE' ? '완료' : '임시저장';
   badge.className   = 'status-badge status-' + st;
 }
 var savedTimer = null;
 function showSavedMsg(){
   var el = document.getElementById('savedMsg');
-  el.textContent = '✓ 저장됨 ' + new Date().toLocaleTimeString();
+  el.textContent = '저장됨 ' + new Date().toLocaleTimeString();
   clearTimeout(savedTimer);
   savedTimer = setTimeout(function(){ el.textContent=''; }, 3000);
 }
@@ -637,6 +646,18 @@ function nextYmLabel(){
 function esc(s){
   return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
+
+/* 머리 두 줄(일자 · 주간/야간)이 스크롤 때 겹치지 않도록 두 번째 줄 위치를 첫 줄 높이에 맞춤 */
+(function(){
+  var head = document.getElementById('matrixHead');
+  function fix(){
+    var rows = head.querySelectorAll('tr'); if (rows.length < 2) return;
+    var h = rows[0].getBoundingClientRect().height;
+    rows[1].querySelectorAll('th').forEach(function(th){ th.style.top = h + 'px'; });
+  }
+  new MutationObserver(fix).observe(head, { childList:true, subtree:true });
+  window.addEventListener('resize', fix);
+})();
 </script>
 </body>
 </html>

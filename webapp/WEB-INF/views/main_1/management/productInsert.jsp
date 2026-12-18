@@ -1,5 +1,8 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ include file="../common_style.jsp" %>
+<style>/* 무채색 통일 — 이 화면의 강조색(파랑)을 진회색으로, 바깥 바탕을 공통 회색으로 */
+:root{--primary:#343b45;--primary-d:#1d2530;--primary-l:#f1f3f5;--primary-m:#c7cdd4}
+html,body{background:#f3f4f6}</style>
 <style>
 .fp-category-tab { display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap; }
 .fp-tab {
@@ -18,10 +21,9 @@
 <div class="page-wrap">
   <div class="page-header">
     <div>
-      <div class="page-title">F/PROOF (방호등급)</div>
-      <div class="page-sub">Fool Proof — 설비별 안전 방호 등급 및 이행 현황</div>
+      <div class="page-title">제품 등록</div>
     </div>
-    <button class="btn-primary">📥 엑셀 다운로드</button>
+    <button class="btn-primary btn-xls" title="엑셀 저장"><svg class="xls-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="m9.5 12 5 5"/><path d="m14.5 12-5 5"/></svg>XLS</button>
   </div>
 
   <div class="fp-category-tab">
@@ -92,7 +94,7 @@ function renderFp(filter){
 
 function sumCard(label, cnt, color, bg){
   return '<div style="background:'+bg+';border:1px solid var(--border);border-radius:10px;padding:14px 16px;text-align:center">'
-       + '<div style="font-size:11px;color:var(--muted);margin-bottom:6px">'+label+'</div>'
+       + '<div style="font-size:12px;color:var(--muted);margin-bottom:6px">'+label+'</div>'
        + '<div style="font-size:24px;font-weight:800;color:'+color+'">'+cnt+'</div>'
        + '</div>';
 }

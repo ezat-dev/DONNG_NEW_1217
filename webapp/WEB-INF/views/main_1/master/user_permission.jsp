@@ -1,94 +1,131 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ include file="../common_style.jsp" %>
+<style>/* 무채색 통일 — 이 화면의 강조색(파랑)을 진회색으로, 바깥 바탕을 공통 회색으로 */
+:root{--primary:#343b45;--primary-d:#1d2530;--primary-l:#f1f3f5;--primary-m:#c7cdd4}
+html,body{background:#f3f4f6}</style>
 <style>
-.perm-layout { display:grid; grid-template-columns:240px 1fr; gap:16px; }
-@media(max-width:800px){ .perm-layout{grid-template-columns:1fr} }
-
-.user-list-card { max-height: calc(100vh - 160px); overflow-y:auto; }
-.perm-table-card { max-height: calc(100vh - 160px); overflow:auto; }
-
-.user-item {
-  display:flex; align-items:center; gap:10px; padding:9px 12px;
-  border-radius:8px; border:1px solid var(--border); background:var(--white);
-  cursor:pointer; margin-bottom:6px; transition:all .13s; font-size:13px;
+/* 권한 부여 — 알람 이력 · 알람 랭킹과 같은 평평한 먹색/회색 스타일 (아이콘 · 색 스위치 · 원형 아바타 없음) */
+.pm-page {
+  --ink:#1d2733; --sub:#4d5966; --faint:#5a6572; --rule:#c7cdd4; --line:#d9dee3; --hair:#eceef1; --head:#e9edf1;
+  --lift:0 1px 2px rgba(20,28,38,.06), 0 2px 6px rgba(20,28,38,.04);
+  height:100vh; display:flex; flex-direction:column; padding:20px 24px 24px !important; overflow:hidden !important;
+  background:#f3f4f6; color:var(--ink);
 }
-.user-item:hover { border-color:var(--primary-m); background:var(--primary-l); }
-.user-item.active { border-color:var(--primary); background:var(--primary-l); box-shadow:0 0 0 2px var(--primary-m); font-weight:700; }
-.user-avatar-sm { width:30px; height:30px; border-radius:50%; background:var(--primary); color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
+.pm-page *, .pm-page *::before, .pm-page *::after { box-sizing:border-box; }
 
+/* 머리 */
+.pm-top { flex-shrink:0; display:flex; align-items:center; gap:14px; }
+.pm-top.tb-card { padding:10px 12px; }
+.pm-title { margin:0; font-size:18px; font-weight:700; letter-spacing:.02em; white-space:nowrap; }
+.pm-sub { font-size:13px; color:var(--faint); }
+.pm-top-actions { margin-left:auto; display:flex; gap:8px; }
+.pm-btn {
+  height:32px; padding:0 14px; border:1px solid var(--rule); border-radius:2px; background:#fff; color:var(--ink);
+  font-family:inherit; font-size:13px; font-weight:500; cursor:pointer; transition:background .13s, border-color .13s;
+}
+.pm-btn:hover { background:#f1f3f5; border-color:#9aa3ad; }
+.pm-btn-primary { background:#343b45; border-color:#343b45; color:#fff; font-weight:600; }
+.pm-btn-primary:hover { background:#1d2530; border-color:#1d2530; }
+.pm-btn:focus-visible { outline:2px solid var(--ink); outline-offset:1px; }
+
+/* 본문 2단 */
+.pm-body { flex:1; min-height:0; display:grid; grid-template-columns:240px minmax(0,1fr); gap:10px; }
+.pm-panel { min-height:0; display:flex; flex-direction:column; background:#fff; border:1px solid var(--rule); border-radius:2px; box-shadow:var(--lift); overflow:hidden; }
+.pm-panel-hd {
+  flex-shrink:0; display:flex; align-items:center; gap:10px; min-height:36px; padding:0 14px;
+  background:var(--head); border-bottom:1px solid #b3bcc6; font-size:12px; font-weight:600;
+}
+.pm-panel-hd small { font-size:12px; font-weight:400; color:var(--faint); }
+
+/* 사용자 목록 */
+.pm-users { flex:1; min-height:0; overflow-y:auto; }
+.user-item { display:block; padding:9px 14px; border-bottom:1px solid var(--hair); cursor:pointer; user-select:none; transition:background .1s; }
+.user-item:hover { background:#f5f7f9; }
+.user-item.active { background:#eef1f4; box-shadow:inset 3px 0 0 #343b45; }
+.user-nm { font-size:13px; color:var(--sub); }
+.user-item.active .user-nm { font-weight:600; color:var(--ink); }
+.user-dp { margin-top:1px; font-size:12px; color:var(--faint); }
+.pm-empty { padding:28px 14px; text-align:center; font-size:12.5px; color:var(--faint); }
+
+/* 일괄 설정 */
+.pm-bulk { flex-shrink:0; display:flex; align-items:center; flex-wrap:wrap; gap:6px 18px; padding:9px 14px; border-bottom:1px solid var(--line); font-size:12px; }
+.pm-bulk-lbl { color:var(--faint); }
+.pm-bulk-grp { display:inline-flex; align-items:center; gap:6px; color:var(--sub); }
+.pm-link { padding:0; border:0; background:none; font:inherit; font-size:12px; color:var(--ink); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.pm-link:hover { color:#000; }
+
+/* 권한 표 */
+.pm-table-wrap { flex:1; min-height:0; overflow:auto; }
 .perm-table { width:100%; border-collapse:collapse; font-size:13px; }
-.perm-table th { background:var(--bg); padding:10px 14px; text-align:center; font-size:11px; font-weight:700; color:var(--muted); border-bottom:2px solid var(--border); white-space:nowrap; }
+.perm-table th {
+  position:sticky; top:0; z-index:1; height:34px; padding:0 14px; background:var(--head); border-bottom:1px solid #b3bcc6;
+  font-size:12px; font-weight:500; color:var(--ink); text-align:center; white-space:nowrap;
+}
 .perm-table th:first-child { text-align:left; }
-.perm-table td { padding:10px 14px; border-bottom:1px solid var(--border); vertical-align:middle; }
-.perm-table td:not(:first-child) { text-align:center; }
-.perm-table tr:last-child td { border-bottom:none; }
-.perm-table tbody tr:hover td { background:var(--primary-l); }
-.page-icon { font-size:15px; margin-right:6px; }
-.page-name { font-weight:600; }
-.page-url  { font-size:10px; color:var(--muted); margin-top:2px; }
+.perm-table td { height:40px; padding:0 14px; border-bottom:1px solid var(--line); vertical-align:middle; text-align:center; }
+.perm-table td:first-child { text-align:left; }
+.perm-table tbody tr.pm-grp td { height:30px; background:#f5f7f9; border-bottom:1px solid var(--line); font-size:12px; font-weight:600; color:var(--sub); text-align:left; }
+.perm-table tbody tr.pm-row:hover td { background:#f7f8fa; }
+.page-name { font-weight:500; color:var(--ink); }
+.page-url  { margin-top:1px; font-size:12px; color:var(--faint); }
 
-/* 토글 스위치 */
-.tog { position:relative; width:40px; height:22px; display:inline-block; cursor:pointer; vertical-align:middle; }
-.tog input { opacity:0; width:0; height:0; position:absolute; }
-.tog-slider { position:absolute; inset:0; background:#CBD5E0; border-radius:22px; transition:.2s; }
-.tog-slider::before { content:''; position:absolute; width:16px; height:16px; border-radius:50%; background:#fff; top:3px; left:3px; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.2); }
-.tog input:checked + .tog-slider           { background:var(--primary); }
-.tog input:checked + .tog-slider.tog-grn   { background:var(--green);  }
-.tog input:checked + .tog-slider.tog-org   { background:var(--orange); }
-.tog input:checked + .tog-slider.tog-red   { background:var(--red);    }
-.tog input:checked + .tog-slider::before   { transform:translateX(18px); }
-
-.all-row { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; align-items:center; }
-.all-row span { font-size:11px; color:var(--muted); font-weight:600; }
+/* 체크 — 네모 칸, 켜면 짙은 회색 */
+.pm-chk { position:relative; display:inline-block; width:18px; height:18px; vertical-align:middle; cursor:pointer; }
+.pm-chk input { position:absolute; inset:0; margin:0; opacity:0; cursor:pointer; }
+.pm-chk span { position:absolute; inset:0; border:1px solid #9aa3ad; border-radius:2px; background:#fff; transition:background .12s, border-color .12s; }
+.pm-chk input:checked + span { background:#343b45; border-color:#343b45; }
+.pm-chk input:checked + span::after {
+  content:''; position:absolute; left:5px; top:1.5px; width:5px; height:10px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg);
+}
+.pm-chk input:focus-visible + span { outline:2px solid var(--ink); outline-offset:2px; }
+.pm-chk:hover span { border-color:var(--ink); }
 </style>
 <body>
-<div class="page-wrap">
-  <div class="page-header">
-    <div>
-      <div class="page-title">권한 부여</div>
-      <div class="page-sub" id="subTitle">사용자를 선택하세요</div>
+<div class="page-wrap pm-page">
+  <header class="pm-top tb-card">
+    <h2 class="pm-title">권한 부여</h2>
+    <div class="pm-top-actions">
+      <button class="pm-btn" onclick="allAllow()">전체 허용</button>
+      <button class="pm-btn" onclick="allDeny()">전체 제한</button>
+      <button class="pm-btn pm-btn-primary" onclick="savePerms()" data-perm="edit">저장</button>
     </div>
-    <div style="display:flex;gap:8px">
-      <button class="btn-outline" onclick="allAllow()">전체 허용</button>
-      <button class="btn-outline" onclick="allDeny()">전체 제한</button>
-      <button class="btn-primary" onclick="savePerms()" data-perm="edit">저장</button>
-    </div>
-  </div>
+  </header>
 
-  <div class="perm-layout">
+  <div class="pm-body">
     <!-- 사용자 목록 -->
-    <div class="card user-list-card">
-      <div class="card-title">사용자</div>
-      <div id="userList"><div style="text-align:center;padding:20px;color:var(--muted);font-size:12px">로딩 중…</div></div>
-    </div>
+    <section class="pm-panel">
+      <div class="pm-panel-hd">사용자 <small id="userCnt"></small></div>
+      <div class="pm-users" id="userList"><div class="pm-empty">불러오는 중…</div></div>
+    </section>
 
-    <!-- 권한 테이블 -->
-    <div class="card perm-table-card">
-      <div class="card-title" id="permTitle">권한 설정</div>
-      <div id="noSel" style="text-align:center;padding:40px;color:var(--muted);font-size:13px">좌측에서 사용자를 선택하세요</div>
-      <div id="permArea" style="display:none">
-        <div class="all-row">
-          <span>일괄 설정</span>
-          <button class="btn-outline btn-sm" onclick="colAllow('canView')">화면 전체허용</button>
-          <button class="btn-outline btn-sm" onclick="colDeny('canView')">화면 전체제한</button>
-          <button class="btn-outline btn-sm" onclick="colAllow('canAdd')">추가 전체허용</button>
-          <button class="btn-outline btn-sm" onclick="colAllow('canEdit')">수정 전체허용</button>
-          <button class="btn-outline btn-sm" onclick="colAllow('canDel')">삭제 전체허용</button>
+    <!-- 권한 표 -->
+    <section class="pm-panel">
+      <div class="pm-panel-hd" id="permTitle">권한 설정</div>
+      <div id="noSel" class="pm-empty" style="padding:48px 14px">왼쪽에서 사용자를 선택하세요</div>
+      <div id="permArea" style="display:none;flex:1;min-height:0;flex-direction:column">
+        <div class="pm-bulk">
+          <span class="pm-bulk-lbl">일괄 설정</span>
+          <span class="pm-bulk-grp">화면 <button class="pm-link" onclick="colAllow('canView')">허용</button><button class="pm-link" onclick="colDeny('canView')">제한</button></span>
+          <span class="pm-bulk-grp">추가 <button class="pm-link" onclick="colAllow('canAdd')">허용</button><button class="pm-link" onclick="colDeny('canAdd')">제한</button></span>
+          <span class="pm-bulk-grp">수정 <button class="pm-link" onclick="colAllow('canEdit')">허용</button><button class="pm-link" onclick="colDeny('canEdit')">제한</button></span>
+          <span class="pm-bulk-grp">삭제 <button class="pm-link" onclick="colAllow('canDel')">허용</button><button class="pm-link" onclick="colDeny('canDel')">제한</button></span>
         </div>
-        <table class="perm-table">
-          <thead>
-            <tr>
-              <th style="width:200px">페이지</th>
-              <th>화면 표시</th>
-              <th>추가</th>
-              <th>수정</th>
-              <th>삭제</th>
-            </tr>
-          </thead>
-          <tbody id="permBody"></tbody>
-        </table>
+        <div class="pm-table-wrap">
+          <table class="perm-table">
+            <thead>
+              <tr>
+                <th style="width:260px">페이지</th>
+                <th>화면 표시</th>
+                <th>추가</th>
+                <th>수정</th>
+                <th>삭제</th>
+              </tr>
+            </thead>
+            <tbody id="permBody"></tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </section>
   </div>
 </div>
 
@@ -98,25 +135,25 @@ var selEmpId = null;
 var permData = {};  // { pageUrl: {canView,canAdd,canEdit,canDel} }
 
 var PAGES = [
-  { url:'main/monitor',         name:'메인 모니터링',   icon:'🧭' },
-  { url:'equip/monitor',        name:'통신 모니터링',   icon:'🖥️' },
-  { url:'equip/detail',         name:'설비 상세',       icon:'🔍' },
-  { url:'work/list',            name:'작업 목록',       icon:'📝' },
-  { url:'work/now1',            name:'공정현황-1',      icon:'🏭' },
-  { url:'work/now2',            name:'공정현황-2',      icon:'🏗️' },
-  { url:'trend',                name:'트렌드',          icon:'📈' },
-  { url:'alarm/history',        name:'알람 이력',       icon:'🔔' },
-  { url:'alarm/ranking',        name:'알람 랭킹',       icon:'🏆' },
-  { url:'calib/status',         name:'정기보전',        icon:'🌡️' },
-  { url:'inspect/daily',        name:'일상점검일지',    icon:'📋' },
-  { url:'auxiliary/inspection', name:'부대설비 점검표', icon:'🏭' },
-  { url:'spare/parts',          name:'스페어파트',      icon:'🔩' },
-  { url:'facility/backup',      name:'BACKUP-DATA',     icon:'💾' },
-  { url:'consumable/ledger',    name:'소모재 관리대장', icon:'📦' },
-  { url:'inspect/fproof',       name:'F/PROOF SAVE',    icon:'🛡️' },
-  { url:'inspect/fprooflist',   name:'F/PROOF LIST',    icon:'📊' },
-  { url:'user/manage',          name:'사용자 관리',     icon:'👤' },
-  { url:'user/permission',      name:'권한 부여',       icon:'🔐' }
+  { group:'모니터링',     url:'main/monitor',         name:'메인 모니터링' },
+  { group:'모니터링',     url:'equip/monitor',        name:'통신 모니터링' },
+  { group:'모니터링',     url:'equip/detail',         name:'설비 상세' },
+  { group:'모니터링',     url:'work/list',            name:'작업 목록' },
+  { group:'모니터링',     url:'work/now1',            name:'공정현황-1' },
+  { group:'모니터링',     url:'work/now2',            name:'공정현황-2' },
+  { group:'모니터링',     url:'trend',                name:'트렌드' },
+  { group:'모니터링',     url:'alarm/history',        name:'알람 이력' },
+  { group:'모니터링',     url:'alarm/ranking',        name:'알람 랭킹' },
+  { group:'설비보존관리', url:'calib/status',         name:'정기보전' },
+  { group:'설비보존관리', url:'inspect/daily',        name:'일상점검일지' },
+  { group:'설비보존관리', url:'auxiliary/inspection', name:'부대설비 점검표' },
+  { group:'설비보존관리', url:'spare/parts',          name:'스페어파트' },
+  { group:'설비보존관리', url:'facility/backup',      name:'BACKUP-DATA' },
+  { group:'설비보존관리', url:'consumable/ledger',    name:'소모재 관리대장' },
+  { group:'품질관리',     url:'inspect/fproof',       name:'F/PROOF SAVE' },
+  { group:'품질관리',     url:'inspect/fprooflist',   name:'F/PROOF LIST' },
+  { group:'기준정보',     url:'user/manage',          name:'사용자 관리' },
+  { group:'기준정보',     url:'user/permission',      name:'권한 부여' }
 ];
 
 function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -125,25 +162,30 @@ function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')
 fetch(base+'/emp/list')
   .then(function(r){ return r.json(); })
   .then(function(d){
-    if(!d.success || !d.data){ document.getElementById('userList').innerHTML='<div style="color:var(--red);font-size:12px;padding:10px">로드 실패</div>'; return; }
+    if(!d.success || !d.data){ document.getElementById('userList').innerHTML='<div class="pm-empty">불러오지 못했습니다.</div>'; return; }
     var html='';
     d.data.forEach(function(emp){
-      var init = (emp.emp_name||'?').charAt(0);
       html += '<div class="user-item" id="u_'+emp.emp_id+'" onclick="selectUser('+emp.emp_id+',\''+esc(emp.emp_name)+'\')">'
-            + '<div class="user-avatar-sm">'+init+'</div>'
-            + '<div><div style="font-size:13px;font-weight:600">'+esc(emp.emp_name)+'</div>'
-            + '<div style="font-size:10px;color:var(--muted)">'+esc(emp.dept_name||'')+'</div></div>'
+            + '<div class="user-nm">'+esc(emp.emp_name)+'</div>'
+            + (emp.dept_name ? '<div class="user-dp">'+esc(emp.dept_name)+'</div>' : '')
             + '</div>';
     });
-    document.getElementById('userList').innerHTML = html || '<div style="padding:10px;color:var(--muted);font-size:12px">사용자 없음</div>';
-  });
+    document.getElementById('userList').innerHTML = html || '<div class="pm-empty">사용자 없음</div>';
+    document.getElementById('userCnt').textContent = d.data.length ? d.data.length + '명' : '';
+  })
+  .catch(function(){ document.getElementById('userList').innerHTML='<div class="pm-empty">불러오지 못했습니다.</div>'; });
+
+function showPerm(){
+  document.getElementById('noSel').style.display = 'none';
+  document.getElementById('permArea').style.display = 'flex';
+}
 
 function selectUser(empId, name) {
   selEmpId = empId;
   document.querySelectorAll('.user-item').forEach(function(el){ el.classList.remove('active'); });
   var el = document.getElementById('u_'+empId);
   if(el) el.classList.add('active');
-  document.getElementById('subTitle').textContent = name + ' 님 권한 설정';
+  var _st = document.getElementById('subTitle'); if (_st) _st.textContent = name + ' 님 권한 설정';
   document.getElementById('permTitle').textContent = name + ' 권한';
 
   fetch(base+'/perm/list?empId='+empId)
@@ -153,27 +195,30 @@ function selectUser(empId, name) {
       permData = {};
       list.forEach(function(p){ permData[p.pageUrl] = p; });
       renderPermTable();
-      document.getElementById('noSel').style.display = 'none';
-      document.getElementById('permArea').style.display = 'block';
+      showPerm();
     })
-    .catch(function(){ renderPermTable(); document.getElementById('noSel').style.display='none'; document.getElementById('permArea').style.display='block'; });
+    .catch(function(){ renderPermTable(); showPerm(); });
+}
+
+function chk(url, col, on){
+  return '<td><label class="pm-chk"><input type="checkbox" data-url="'+url+'" data-col="'+col+'"'+(on?' checked':'')+'><span></span></label></td>';
 }
 
 function renderPermTable() {
-  var html = '';
+  var html = '', lastGroup = '';
   PAGES.forEach(function(page){
     var p = permData[page.url] || {};
-    var view = (p.canView !== 'N');
-    var add  = (p.canAdd  !== 'N');
-    var edit = (p.canEdit !== 'N');
-    var del  = (p.canDel  !== 'N');
-    html += '<tr>'
-          + '<td><span class="page-icon">'+page.icon+'</span><span class="page-name">'+esc(page.name)+'</span>'
+    if(page.group !== lastGroup){
+      lastGroup = page.group;
+      html += '<tr class="pm-grp"><td colspan="5">'+esc(page.group)+'</td></tr>';
+    }
+    html += '<tr class="pm-row">'
+          + '<td><div class="page-name">'+esc(page.name)+'</div>'
           + '<div class="page-url">/main_1/'+page.url+'</div></td>'
-          + '<td><label class="tog"><input type="checkbox" data-url="'+page.url+'" data-col="canView"'+(view?' checked':'')+'><span class="tog-slider tog-grn"></span></label></td>'
-          + '<td><label class="tog"><input type="checkbox" data-url="'+page.url+'" data-col="canAdd"'+(add?' checked':'')+'><span class="tog-slider"></span></label></td>'
-          + '<td><label class="tog"><input type="checkbox" data-url="'+page.url+'" data-col="canEdit"'+(edit?' checked':'')+'><span class="tog-slider tog-org"></span></label></td>'
-          + '<td><label class="tog"><input type="checkbox" data-url="'+page.url+'" data-col="canDel"'+(del?' checked':'')+'><span class="tog-slider tog-red"></span></label></td>'
+          + chk(page.url, 'canView', p.canView !== 'N')
+          + chk(page.url, 'canAdd',  p.canAdd  !== 'N')
+          + chk(page.url, 'canEdit', p.canEdit !== 'N')
+          + chk(page.url, 'canDel',  p.canDel  !== 'N')
           + '</tr>';
   });
   document.getElementById('permBody').innerHTML = html;

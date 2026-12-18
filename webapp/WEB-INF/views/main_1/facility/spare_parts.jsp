@@ -1,33 +1,17 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ include file="../common_style.jsp" %>
+<style>/* 무채색 통일 — 이 화면의 강조색(파랑)을 진회색으로, 바깥 바탕을 공통 회색으로 */
+:root{--primary:#343b45;--primary-d:#1d2530;--primary-l:#f1f3f5;--primary-m:#c7cdd4}
+html,body{background:#f3f4f6}</style>
 <style>
-/* ── 탭 ── */
-.sp-tabs { display:flex; gap:6px; margin-bottom:16px; }
-.sp-tab  { padding:7px 22px; border-radius:8px; border:1px solid var(--border);
-  background:var(--white); font-size:13px; font-weight:600;
-  cursor:pointer; transition:all .13s; color:var(--muted); }
-.sp-tab.active { background:var(--primary); color:#fff; border-color:var(--primary); }
-
-/* ── KPI 카드 ── */
-.kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
-@media(max-width:640px){ .kpi-row{grid-template-columns:repeat(2,1fr);} }
-.kpi-card { background:var(--white); border:1px solid var(--border); border-radius:12px;
-  padding:14px 18px; box-shadow:var(--shadow); text-align:center; }
-.kpi-lbl { font-size:11px; color:var(--muted); margin-bottom:4px; }
-.kpi-val { font-size:26px; font-weight:800; }
-
 /* ── 재고 바 ── */
 .stock-bar-bg   { display:inline-block; width:64px; height:7px; background:var(--bg);
-  border-radius:4px; overflow:hidden; vertical-align:middle; margin-right:5px; }
-.stock-bar-fill { height:100%; border-radius:4px; transition:width .3s; }
+  overflow:hidden; vertical-align:middle; margin-right:5px; }
+.stock-bar-fill { height:100%; transition:width .3s; }
 
 /* ── 상태 뱃지 ── */
-.badge { display:inline-block; padding:2px 9px; border-radius:20px; font-size:11px; font-weight:700; white-space:nowrap; }
-.b-ok     { background:var(--green-l); color:var(--green);  border:1px solid #9AE6B4; }
-.b-low    { background:#FFFAF0;        color:var(--orange); border:1px solid #FBD38D; }
-.b-none   { background:#FFF5F5;        color:var(--red);    border:1px solid #FEB2B2; }
-.b-in     { background:#EBF8FF;        color:var(--primary);border:1px solid #BEE3F8; }
-.b-out    { background:#FFF5F5;        color:var(--red);    border:1px solid #FEB2B2; }
+.badge { display:inline-block; padding:2px 9px; font-size:12px; font-weight:700; white-space:nowrap; }
+.b-ok, .b-low, .b-none, .b-in, .b-out { color:var(--text); }
 
 /* ── 필터 바 ── */
 .ctrl-bar { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:14px; }
@@ -36,7 +20,7 @@
 .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.4);
   z-index:300; align-items:center; justify-content:center; }
 .modal-overlay.show { display:flex; }
-.modal-box { background:var(--white); border-radius:14px; padding:26px 28px;
+.modal-box { background:var(--white); padding:26px 28px;
   width:520px; max-width:96vw; box-shadow:0 8px 40px rgba(0,0,0,.2); max-height:92vh; overflow-y:auto; }
 .modal-box.sm { width:420px; }
 .modal-title  { font-size:15px; font-weight:700; margin-bottom:18px; }
@@ -45,12 +29,15 @@
 .modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:20px; }
 
 /* ── 액션 버튼 ── */
-.act-btns { display:flex; gap:4px; white-space:nowrap; }
-.btn-xs { padding:2px 8px; font-size:11px; border-radius:4px; border:1px solid var(--border); background:none; cursor:pointer; }
+.act-btns { display:flex; gap:3px; white-space:nowrap; justify-content:center; }
+/* 관리 열 — 머리 · 칸 모두 가운데 */
+#partsActCol, #histActCol { text-align:center; }
+td:has(> .btn-xs) { text-align:center; }
+.btn-xs { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; padding:0; border:1px solid var(--border); background:none; cursor:pointer; color:var(--text); }
+.btn-xs:hover { background:#f1f3f5; }
+.btn-xs svg { display:block; pointer-events:none; }
 .btn-xs-edit:hover { border-color:var(--primary); color:var(--primary); }
-.btn-xs-del:hover  { border-color:var(--red); color:var(--red); background:var(--red-l); }
-.btn-xs-in  { border-color:var(--primary); color:var(--primary); }
-.btn-xs-out { border-color:var(--orange);  color:var(--orange); }
+.btn-xs-del:hover  { border-color:var(--red); color:var(--red); }
 
 /* ── 테이블 래퍼 ── */
 .table-wrap { overflow-x:auto; }
@@ -61,43 +48,50 @@
   .modal-grid .full { grid-column:1; }
   .hide-m { display:none !important; }
 }
+
+/* ── 글꼴 · 글씨색 통일 — 맑은 고딕, 글씨는 전부 검정(채워진 버튼 · 활성 탭의 흰 글씨만 제외) ── */
+body, body * { font-family: 'Malgun Gothic','맑은 고딕',sans-serif !important; }
+.page-wrap *:not(.btn-primary),
+.modal-box *:not(.btn-primary),
+.modal-box { color: #1d2733 !important; }
+input::placeholder, textarea::placeholder { color: #5a6572 !important; }
+
+/* ══ 버튼 · 입력칸 배치 정리 — 높이 32px로 통일, 한 줄에 가지런히 ══ */
+.page-wrap .btn-primary, .page-wrap .btn-outline, .page-wrap .btn-sm,
+.page-wrap .form-input, .page-wrap .form-select {
+  height:32px; padding-top:0; padding-bottom:0; font-size:13px; border-radius:2px; box-sizing:border-box;
+}
+.page-wrap .btn-primary, .page-wrap .btn-outline, .page-wrap .btn-sm { padding-left:14px; padding-right:14px; font-weight:600; white-space:nowrap; line-height:1; }
+.page-wrap .form-input, .page-wrap .form-select { padding-left:10px; padding-right:10px; }
+.page-header { align-items:center; }
+#headerBtns { display:flex; align-items:center; gap:6px; flex-wrap:nowrap; }
+
+/* 재고 현황 — 목록 제목 · 필터를 한 줄로 */
+#tab-stock .card > div:first-child { align-items:center; gap:12px; margin-bottom:12px; }
+#tab-stock .card > div:first-child > div:last-child { display:flex; align-items:center; gap:6px; flex-wrap:nowrap; }
+
+/* 입출고 이력 — 라벨 위, 입력 · 버튼 아래쪽 맞춤 */
+#tab-history .ctrl-bar { align-items:flex-end; gap:8px; margin-bottom:12px; }
+#tab-history .ctrl-bar > button { margin-top:0 !important; height:32px !important; }
+#tab-history .ctrl-bar > span { margin-top:0 !important; line-height:32px; }
+
 </style>
 <body>
 <div class="page-wrap">
   <div class="page-header">
     <div>
       <div class="page-title">스페어파트</div>
-      <div class="page-sub">열처리 설비 부품 재고 관리 · 입고/사용 이력 추적</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap" id="headerBtns">
-      <button class="btn-outline" onclick="openInModal(null)"  id="btnIn"  data-perm="add">📦 입고 등록</button>
-      <button class="btn-outline" onclick="openOutModal(null)" id="btnOut" data-perm="add">🔧 사용 등록</button>
-      <button class="btn-primary" onclick="openPartsModal(null)" id="btnAdd" data-perm="add">＋ 부품 등록</button>
+      <button class="btn-outline" onclick="openInModal(null)"  id="btnIn"  data-perm="add">입고 등록</button>
+      <button class="btn-outline" onclick="openOutModal(null)" id="btnOut" data-perm="add">사용 등록</button>
+      <button class="btn-primary" onclick="openPartsModal(null)" id="btnAdd" data-perm="add">부품 등록</button>
     </div>
+
   </div>
 
-  <!-- KPI 요약 -->
-  <div class="kpi-row">
-    <div class="kpi-card">
-      <div class="kpi-lbl">전체 품목</div>
-      <div class="kpi-val" id="kTotal" style="color:var(--primary)">0</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-lbl">재고없음</div>
-      <div class="kpi-val" id="kNone" style="color:var(--red)">0</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-lbl">재고 부족</div>
-      <div class="kpi-val" id="kLow" style="color:var(--orange)">0</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-lbl">정상</div>
-      <div class="kpi-val" id="kOk" style="color:var(--green)">0</div>
-    </div>
-  </div>
-
-  <!-- 탭 -->
-  <div class="sp-tabs">
+  <!-- 화면 이동 탭 -->
+  <div class="pg-tabs sp-tabs">
     <button class="sp-tab active" onclick="showTab('stock',this)">재고 현황</button>
     <button class="sp-tab"        onclick="showTab('history',this)">입출고 이력</button>
   </div>
@@ -107,7 +101,7 @@
     <div class="card">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">
         <div class="card-title" style="margin:0">부품 목록</div>
-        <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
           <select class="form-select" id="fCategory" style="width:130px" onchange="loadParts()">
             <option value="">전체 카테고리</option>
             <option>히터</option><option>열전대</option><option>O2센서</option>
@@ -167,7 +161,7 @@
           <input class="form-input" type="date" id="hTo" style="width:140px">
         </div>
         <button class="btn-primary btn-sm" style="margin-top:18px;height:34px" onclick="loadHistory()">조회</button>
-        <span id="historyCount" style="margin-top:18px;font-size:11px;color:var(--muted)"></span>
+        <span id="historyCount" style="margin-top:18px;font-size:12px;color:var(--muted)"></span>
       </div>
       <div class="table-wrap">
         <table class="data-table">
@@ -198,7 +192,7 @@
 <!-- ══ 부품 마스터 추가/수정 모달 ══ -->
 <div class="modal-overlay" id="partsModal">
   <div class="modal-box">
-    <div class="modal-title">🔩 <span id="partsModalTitle">부품 등록</span></div>
+    <div class="modal-title"><span id="partsModalTitle">부품 등록</span></div>
     <div class="modal-grid">
       <div class="form-field">
         <label class="form-label">부품번호 *</label>
@@ -242,7 +236,7 @@
 <!-- ══ 입고 모달 ══ -->
 <div class="modal-overlay" id="inModal">
   <div class="modal-box sm">
-    <div class="modal-title">📦 입고 등록</div>
+    <div class="modal-title">입고 등록</div>
     <div style="display:flex;flex-direction:column;gap:12px">
       <div class="form-field">
         <label class="form-label">부품 *</label>
@@ -271,7 +265,7 @@
 <!-- ══ 사용(OUT) 모달 ══ -->
 <div class="modal-overlay" id="outModal">
   <div class="modal-box sm">
-    <div class="modal-title">🔧 사용 등록</div>
+    <div class="modal-title">사용 등록</div>
     <div style="display:flex;flex-direction:column;gap:12px">
       <div class="form-field">
         <label class="form-label">부품 *</label>
@@ -352,31 +346,32 @@ function renderParts(list) {
     var cur = r.currentStock;
     var st  = r.stockStatus;
     var stockCls, barColor, badgeCls;
-    if      (st === '재고없음') { stockCls=''; barColor='var(--red)';    badgeCls='b-none'; none++; }
-    else if (st === '부족')     { stockCls=''; barColor='var(--orange)'; badgeCls='b-low';  low++;  }
-    else                        { stockCls=''; barColor='var(--green)';  badgeCls='b-ok';   ok++;   }
+    var curColor;
+    if      (st === '재고없음') { stockCls=''; barColor='var(--red)';    badgeCls='b-none'; curColor='var(--red)';    none++; }
+    else if (st === '부족')     { stockCls=''; barColor='var(--orange)'; badgeCls='b-low';  curColor='var(--orange)'; low++;  }
+    else                        { stockCls=''; barColor='var(--green)';  badgeCls='b-ok';   curColor='var(--text)';   ok++;   }
 
     var pct = r.minStock > 0 ? Math.min(100, Math.round(cur / (r.minStock * 2) * 100)) : (cur > 0 ? 100 : 0);
     var cycle = r.replaceCycle > 0 ? r.replaceCycle + '개월' : '—';
 
     var actHtml = '<div class="act-btns">';
-    if (canAdd)  actHtml += '<button class="btn-xs btn-xs-in"   onclick="openInModal(\'' + esc(r.partNo) + '\')">입고</button>'
-                          + '<button class="btn-xs btn-xs-out"  onclick="openOutModal(\'' + esc(r.partNo) + '\')">사용</button>';
-    if (canEdit) actHtml += '<button class="btn-xs btn-xs-edit" onclick="openPartsModal(\'' + esc(r.partNo) + '\')">수정</button>';
-    if (canDel)  actHtml += '<button class="btn-xs btn-xs-del"  onclick="deleteParts(\'' + esc(r.partNo) + '\')">삭제</button>';
+    if (canAdd)  actHtml += '<button class="btn-xs btn-xs-in" title="입고" aria-label="입고" onclick="openInModal(\'' + esc(r.partNo) + '\')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg></button>'
+                          + '<button class="btn-xs btn-xs-out" title="사용" aria-label="사용" onclick="openOutModal(\'' + esc(r.partNo) + '\')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg></button>';
+    if (canEdit) actHtml += '<button class="btn-xs btn-xs-edit" title="수정" aria-label="수정" onclick="openPartsModal(\'' + esc(r.partNo) + '\')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button>';
+    if (canDel)  actHtml += '<button class="btn-xs btn-xs-del" title="삭제" aria-label="삭제" onclick="deleteParts(\'' + esc(r.partNo) + '\')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>';
     actHtml += '</div>';
 
     html += '<tr>'
       + '<td style="text-align:center">' + (i+1) + '</td>'
       + '<td style="font-family:monospace;font-size:12px">' + esc(r.partNo) + '</td>'
       + '<td style="font-weight:600">' + esc(r.partName) + '</td>'
-      + '<td><span class="badge b-ok" style="border-color:transparent;background:var(--bg);color:var(--muted)">' + esc(r.category) + '</span></td>'
+      + '<td style="color:var(--muted)">' + esc(r.category) + '</td>'
       + '<td class="hide-m">' + esc(r.equipment || '—') + '</td>'
-      + '<td style="text-align:center;font-weight:700;font-size:15px;color:' + barColor + '">' + cur + '</td>'
+      + '<td style="text-align:center;font-weight:700;font-size:15px;color:' + curColor + '">' + cur + '</td>'
       + '<td style="text-align:center;color:var(--muted)" class="hide-m">' + r.minStock + '</td>'
       + '<td class="hide-m"><span class="stock-bar-bg"><span class="stock-bar-fill" style="width:' + pct + '%;background:' + barColor + '"></span></span></td>'
-      + '<td style="text-align:center;color:var(--primary)">' + r.totalIn + '</td>'
-      + '<td style="text-align:center;color:var(--orange)">'  + r.totalOut + '</td>'
+      + '<td style="text-align:center">' + r.totalIn + '</td>'
+      + '<td style="text-align:center">'  + r.totalOut + '</td>'
       + '<td style="text-align:center"><span class="badge ' + badgeCls + '">' + st + '</span></td>'
       + '<td class="hide-m" style="color:var(--muted)">' + esc(r.unit) + '</td>'
       + '<td class="hide-m" style="color:var(--muted)">' + cycle + '</td>'
@@ -387,10 +382,6 @@ function renderParts(list) {
   document.getElementById('partsBody').innerHTML = html ||
     '<tr><td colspan="14" style="text-align:center;padding:40px;color:var(--muted)">등록된 부품이 없습니다. 우상단 <strong>＋ 부품 등록</strong>을 눌러 추가하세요.</td></tr>';
 
-  document.getElementById('kTotal').textContent = list.length;
-  document.getElementById('kNone').textContent  = none;
-  document.getElementById('kLow').textContent   = low;
-  document.getElementById('kOk').textContent    = ok;
 }
 
 /* ══════════════════════════════════════════
@@ -425,11 +416,11 @@ function renderHistory(list) {
       ? '<span class="badge b-in">입고</span>'
       : '<span class="badge b-out">사용</span>';
     var qtyStr = r.type === 'IN'
-      ? '<span style="color:var(--primary);font-weight:700">+' + r.qty + '</span>'
-      : '<span style="color:var(--red);font-weight:700">-'    + r.qty + '</span>';
+      ? '<span style="font-weight:700">+' + r.qty + '</span>'
+      : '<span style="font-weight:700">-'  + r.qty + '</span>';
 
     var actHtml = '';
-    if (canDel) actHtml = '<button class="btn-xs btn-xs-del" onclick="deleteHistory(' + r.id + ')">삭제</button>';
+    if (canDel) actHtml = '<button class="btn-xs btn-xs-del" title="삭제" aria-label="삭제" onclick="deleteHistory(' + r.id + ')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>';
 
     html += '<tr>'
       + '<td style="text-align:center">' + (i+1) + '</td>'

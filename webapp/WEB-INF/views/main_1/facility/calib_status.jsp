@@ -1,5 +1,8 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ include file="../common_style.jsp" %>
+<style>/* 무채색 통일 — 이 화면의 강조색(파랑)을 진회색으로, 바깥 바탕을 공통 회색으로 */
+:root{--primary:#343b45;--primary-d:#1d2530;--primary-l:#f1f3f5;--primary-m:#c7cdd4}
+html,body{background:#f3f4f6}</style>
 <% String ctx = request.getContextPath(); %>
 <link rel="stylesheet" href="<%= ctx %>/css/tabulator/tabulator_simple.css">
 <script src="<%= ctx %>/js/tabulator/tabulator.js"></script>
@@ -7,23 +10,23 @@
 /* ── 필터 바 ── */
 .ctrl-bar { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px; }
 
-/* ── D-Day 뱃지 ── */
-.dday { font-weight:700; font-size:12px; }
-.dday.over { color:var(--red); }
-.dday.near { color:var(--orange); }
-.dday.ok   { color:var(--green); }
-.dday.warn { color:#805AD5; }
+/* ── D-Day 뱃지 (색상 없이 텍스트로만 구분) ── */
+.dday { font-weight:700; font-size:12px; color:var(--text); }
 
-/* ── 상태 뱃지 ── */
-.badge { display:inline-block; padding:2px 9px; border-radius:20px; font-size:11px; font-weight:700; white-space:nowrap; }
-.badge-ok     { background:var(--green-l); color:var(--green);  border:1px solid #9AE6B4; }
-.badge-warn   { background:#FFFAF0;        color:var(--orange); border:1px solid #FBD38D; }
-.badge-purple { background:#FAF5FF;        color:#6B46C1;       border:1px solid #D6BCFA; }
+/* ── 화면 스크롤 없음: 표 카드가 남은 높이를 채우고 표 안에서만 스크롤 ── */
+.page-wrap { display:flex; flex-direction:column; height:100dvh; overflow:hidden; }
+.cs-table-card { flex:1; min-height:200px; display:flex; flex-direction:column; margin-bottom:0; }
+.cs-table-card > #calibDiv { flex:1; min-height:0; }
+
+#calibDiv .tabulator-placeholder span, #calibDiv .tabulator-placeholder .tabulator-placeholder-contents { font-size:13px !important; font-weight:500; color:#5a6572 !important; }
+
+/* ── 상태 뱃지 (공용 .badge 스타일 사용, 배경/색상 없음) ── */
+.badge { display:inline-block; padding:2px 9px; font-size:12px; font-weight:700; white-space:nowrap; }
 
 /* ── 첨부 링크 ── */
-.attach-link { font-size:11px; color:var(--primary); text-decoration:underline; white-space:nowrap; }
-.attach-upload-btn { font-size:11px; padding:1px 7px; border:1px dashed var(--border);
-  border-radius:4px; background:none; cursor:pointer; color:var(--muted); }
+.attach-link { font-size:12px; color:var(--primary); text-decoration:underline; white-space:nowrap; }
+.attach-upload-btn { font-size:12px; padding:1px 7px; border:1px dashed var(--border);
+  background:none; cursor:pointer; color:var(--muted); }
 .attach-upload-btn:hover { border-color:var(--primary); color:var(--primary); }
 
 /* ── Tabulator 오버라이드 ── */
@@ -45,8 +48,10 @@
 
 /* ── 액션 버튼 ── */
 .act-btns { display:flex; gap:4px; justify-content:center; }
-.btn-xs { padding:2px 8px; font-size:11px; border-radius:4px; border:1px solid var(--border);
+.btn-xs { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; padding:0; font-size:11px; border:1px solid var(--border);
   background:none; cursor:pointer; }
+.btn-xs svg { display:block; pointer-events:none; }
+.btn-xs:hover { background:#f1f3f5; }
 .btn-xs-edit:hover { border-color:var(--primary); color:var(--primary); }
 .btn-xs-del:hover  { border-color:var(--red); color:var(--red); background:var(--red-l); }
 
@@ -54,7 +59,7 @@
 .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.45);
   z-index:300; align-items:center; justify-content:center; }
 .modal-overlay.show { display:flex; }
-.modal-box { background:var(--white); border-radius:14px; padding:26px 28px;
+.modal-box { background:var(--white); padding:26px 28px;
   width:640px; max-width:96vw; box-shadow:0 8px 40px rgba(0,0,0,.2); max-height:92vh; overflow-y:auto; }
 .modal-title { font-size:15px; font-weight:700; margin-bottom:18px; display:flex; align-items:center; gap:8px; }
 .modal-grid  { display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; }
@@ -62,13 +67,13 @@
 .modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:20px; }
 
 /* ── 보전 내용 팝업 ── */
-.maint-popup { background:var(--white); border-radius:14px; padding:24px 26px;
+.maint-popup { background:var(--white); padding:24px 26px;
   width:480px; max-width:96vw; box-shadow:0 8px 40px rgba(0,0,0,.25);
   animation: popIn .2s ease; }
 @keyframes popIn { from{ transform:scale(.92); opacity:0; } to{ transform:scale(1); opacity:1; } }
 .maint-popup-title { font-size:15px; font-weight:700; color:var(--orange); margin-bottom:4px; }
 .maint-popup-sub   { font-size:12px; color:var(--muted); margin-bottom:14px; }
-.maint-popup-list  { border-radius:8px; overflow:hidden; border:1px solid var(--border);
+.maint-popup-list  { overflow:hidden; border:1px solid var(--border);
   margin-bottom:16px; max-height:320px; overflow-y:auto; }
 .maint-popup-row   { padding:10px 14px; border-bottom:1px solid var(--border); font-size:13px; }
 .maint-popup-row:last-child { border-bottom:none; }
@@ -83,21 +88,21 @@
 #previewOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.75);
   z-index:500; align-items:center; justify-content:center; cursor:zoom-out; }
 #previewOverlay.show { display:flex; }
-#previewOverlay img { max-width:90vw; max-height:88vh; border-radius:10px;
+#previewOverlay img { max-width:90vw; max-height:88vh; 
   box-shadow:0 8px 40px rgba(0,0,0,.5); object-fit:contain; cursor:default; }
 #previewOverlay .prev-close {
   position:absolute; top:16px; right:20px; color:#fff; font-size:28px; cursor:pointer;
-  background:rgba(0,0,0,.4); border:none; border-radius:50%; width:38px; height:38px;
+  background:rgba(0,0,0,.4); border:none; width:38px; height:38px;
   display:flex; align-items:center; justify-content:center; line-height:1;
 }
 #previewOverlay .prev-close:hover { background:rgba(255,255,255,.2); }
 
 /* ── 첨부 썸네일 ── */
 .attach-thumb { width:72px; height:54px; object-fit:cover; display:block;
-  cursor:zoom-in; border-radius:5px; border:1px solid var(--border);
+  cursor:zoom-in; border:1px solid var(--border);
   background:var(--bg); transition:opacity .15s; }
 .attach-thumb:hover { opacity:.8; }
-.attach-none { color:#CBD5E0; font-size:11px; }
+.attach-none { color:#CBD5E0; font-size:12px; }
 
 /* ── 모바일 ── */
 @media(max-width:640px){
@@ -110,17 +115,11 @@
 <div class="page-wrap">
   <div class="page-header">
     <div>
-      <div class="page-title">설비별 정기보전</div>
-      <div class="page-sub">설비 정기보전 이력 관리 · D-Day 추적 · 첨부 파일</div>
+      <div class="page-title">정기보전</div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn-outline" onclick="loadList()">🔄 새로고침</button>
-      <button class="btn-primary" onclick="openModal(null)" id="addBtn" data-perm="add">＋ 항목 추가</button>
-    </div>
-  </div>
 
-  <!-- 필터 바 -->
-  <div class="card ctrl-bar" style="padding:14px 16px;margin-bottom:16px">
+    <div class="tb-sep"></div>
+    <div class="ctrl-bar tb-row2">
     <div class="form-field">
       <label class="form-label">설비구분</label>
       <select class="form-select" id="fEquipType" style="width:120px">
@@ -145,15 +144,17 @@
       <input class="form-input" type="text" id="fKeyword" placeholder="설비명 · 담당자" style="width:180px"
              onkeydown="if(event.key==='Enter') loadList()">
     </div>
-    <button class="btn-primary btn-sm" style="margin-top:18px;height:34px" onclick="loadList()">조회</button>
+    <button class="btn-primary btn-sm" style="margin-top:18px;height:32px" onclick="loadList()">조회</button>
+    <button class="btn-outline btn-sm" style="margin-top:18px;height:32px" onclick="openModal(null)" id="addBtn" data-perm="add">항목 추가</button>
     <div style="margin-left:auto;display:flex;gap:6px;margin-top:18px;align-items:center" id="summaryArea"></div>
+  </div>
   </div>
 
   <!-- Tabulator 테이블 -->
-  <div class="card" style="padding:0;overflow:hidden">
+  <div class="card cs-table-card" style="padding:0;overflow:hidden">
     <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border)">
       <span class="card-title" style="margin:0">설비별 정기보전 현황
-        <span id="totalCnt" style="font-size:11px;font-weight:400;color:var(--muted);margin-left:4px"></span>
+        <span id="totalCnt" style="font-size:12px;font-weight:400;color:var(--muted);margin-left:4px"></span>
       </span>
     </div>
     <div id="calibDiv"></div>
@@ -162,14 +163,14 @@
 
 <!-- ===== 이미지 미리보기 ===== -->
 <div id="previewOverlay" onclick="closePreview()">
-  <button class="prev-close" onclick="closePreview();event.stopPropagation()">✕</button>
+  <button class="prev-close" aria-label="닫기" onclick="closePreview();event.stopPropagation()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <img id="previewImg" src="" alt="미리보기" onclick="event.stopPropagation()">
 </div>
 
 <!-- ===== 추가/수정 모달 ===== -->
 <div class="modal-overlay" id="editModal">
   <div class="modal-box">
-    <div class="modal-title">🔧 <span id="modalTitleText">설비별 정기 보전</span></div>
+    <div class="modal-title"><span id="modalTitleText">설비별 정기 보전</span></div>
     <input type="hidden" id="mCalibId">
     <div class="modal-grid">
       <div class="form-field">
@@ -224,7 +225,7 @@
         <input class="form-input" type="text" id="mRemark" placeholder="특이사항 또는 연기 사유" style="width:100%">
       </div>
     </div>
-    <div id="attachArea" style="display:none;margin-top:12px;padding:10px 12px;background:var(--bg);border-radius:8px;font-size:12px">
+    <div id="attachArea" style="display:none;margin-top:12px;padding:10px 12px;background:var(--bg);font-size:12px">
       <span style="color:var(--muted)">첨부파일: </span>
       <a id="attachLink" href="#" target="_blank" class="attach-link"></a>
       <label style="margin-left:8px">
@@ -247,7 +248,7 @@
 <!-- ===== 보전 예정일 도래 팝업 ===== -->
 <div class="modal-overlay" id="maintPopup">
   <div class="maint-popup">
-    <div class="maint-popup-title">🔔 보전 예정일 도래 알림</div>
+    <div class="maint-popup-title">보전 예정일 도래 알림</div>
     <div class="maint-popup-sub">보전 예정일이 지났거나 오늘인 항목이 있습니다.</div>
     <div class="maint-popup-list" id="maintList"></div>
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
@@ -278,6 +279,7 @@ var calibTable    = null;
 ══════════════════════════════════════════ */
 calibTable = new Tabulator('#calibDiv', {
   data: [],
+  height: '100%',
   layout: 'fitColumns',
   responsiveLayout: false,
   placeholder: '조회 버튼을 눌러 데이터를 불러오세요',
@@ -323,7 +325,7 @@ calibTable = new Tabulator('#calibDiv', {
         return '<img class="attach-thumb" src="' + url + '" alt="첨부"'
              + ' onerror="this.style.display=\'none\';this.nextSibling.style.display=\'inline\'"'
              + ' onclick="openPreview(\'' + url.replace(/'/g,"\\'") + '\');event.stopPropagation()">'
-             + '<span class="attach-link" style="display:none" onclick="openPreview(\'' + url.replace(/'/g,"\\'") + '\');event.stopPropagation()">📎 ' + esc(v) + '</span>';
+             + '<span class="attach-link" style="display:none" onclick="openPreview(\'' + url.replace(/'/g,"\\'") + '\');event.stopPropagation()">' + esc(v) + '</span>';
       }
     },
     { title: '연기 사유', field: 'remark', minWidth: 110,
@@ -332,12 +334,12 @@ calibTable = new Tabulator('#calibDiv', {
         return v ? '<span title="' + esc(v) + '">' + esc(v) + '</span>' : '—';
       }
     },
-    { title: '관리', width: 90, hozAlign: 'center', headerSort: false,
+    { title: '관리', width: 90, hozAlign: 'center', headerHozAlign: 'center', headerSort: false,
       formatter: function(cell){
         var r = cell.getRow().getData();
         var html = '<div class="act-btns">';
-        if (canEdit) html += '<button class="btn-xs btn-xs-edit" onclick="openModal(' + r.calibId + ');event.stopPropagation()">수정</button>';
-        if (canDel)  html += '<button class="btn-xs btn-xs-del"  onclick="doDelete(' + r.calibId + ');event.stopPropagation()">삭제</button>';
+        if (canEdit) html += '<button class="btn-xs btn-xs-edit" title="수정" aria-label="수정" onclick="openModal(' + r.calibId + ');event.stopPropagation()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button>';
+        if (canDel)  html += '<button class="btn-xs btn-xs-del"  title="삭제" aria-label="삭제" onclick="doDelete(' + r.calibId + ');event.stopPropagation()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>';
         html += '</div>';
         return html;
       }
@@ -357,7 +359,7 @@ fetch(base + '/perm/my')
 
     if (!canView) {
       calibTable.setData([]);
-      calibTable.placeholder = '⛔ 이 페이지에 대한 접근 권한이 없습니다.';
+      calibTable.placeholder = '이 페이지에 대한 접근 권한이 없습니다.';
       return;
     }
     if (!canAdd) document.getElementById('addBtn').style.display = 'none';
@@ -395,7 +397,6 @@ function updateSummary(list) {
   var html = '';
   if (cnt['보전 예정'] > 0) html += '<span class="badge badge-warn">보전 예정 ' + cnt['보전 예정'] + '</span>';
   if (cnt['보전 완료'] > 0) html += '<span class="badge badge-ok">보전 완료 '  + cnt['보전 완료'] + '</span>';
-  if (cnt['보전 연기'] > 0) html += '<span class="badge badge-purple">보전 연기 ' + cnt['보전 연기'] + '</span>';
   document.getElementById('summaryArea').innerHTML = html;
 }
 
@@ -542,16 +543,16 @@ function checkMaintPopup(list) {
   due.forEach(function(r){
     var dday = calcDday(r.lastCalibDt);
     var ddayLabel = dday < 0
-      ? '<span style="color:var(--red);font-weight:700">D+' + Math.abs(dday) + ' 초과</span>'
-      : '<span style="color:var(--red);font-weight:700">D-Day</span>';
+      ? '<span style="font-weight:700">D+' + Math.abs(dday) + ' 초과</span>'
+      : '<span style="font-weight:700">D-Day</span>';
     html += '<div class="maint-popup-row">'
           + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">'
           + '<span style="font-weight:700;font-size:13px">' + esc(r.equipName)
-          + ' <span style="font-size:11px;font-weight:400;color:var(--muted)">' + esc(r.equipType||'') + '</span></span>'
+          + ' <span style="font-size:12px;font-weight:400;color:var(--muted)">' + esc(r.equipType||'') + '</span></span>'
           + ddayLabel + '</div>'
           + (r.zoneLocation ? '<div style="font-size:12px;color:var(--muted)">항목: ' + esc(r.zoneLocation) + '</div>' : '')
           + (r.measLocation ? '<div style="font-size:12px;color:var(--text)">내용: <strong>' + esc(r.measLocation) + '</strong></div>' : '')
-          + '<div style="font-size:11px;color:var(--muted);margin-top:2px">예정일: ' + (r.lastCalibDt||'—') + '</div>'
+          + '<div style="font-size:12px;color:var(--muted);margin-top:2px">예정일: ' + (r.lastCalibDt||'—') + '</div>'
           + '</div>';
   });
   document.getElementById('maintList').innerHTML = html;

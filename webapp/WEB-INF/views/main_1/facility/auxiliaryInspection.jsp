@@ -1,9 +1,12 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ include file="../common_style.jsp" %>
+<style>/* 무채색 통일 — 이 화면의 강조색(파랑)을 진회색으로, 바깥 바탕을 공통 회색으로 */
+:root{--primary:#343b45;--primary-d:#1d2530;--primary-l:#f1f3f5;--primary-m:#c7cdd4}
+html,body{background:#f3f4f6}</style>
 <style>
 /* ── 탭 ── */
 .ax-tabs { display:flex; gap:6px; margin-bottom:14px; }
-.ax-tab  { padding:7px 20px; border-radius:8px; border:1px solid var(--border);
+.ax-tab  { padding:7px 20px; border:1px solid var(--border);
   background:var(--white); font-size:13px; font-weight:600;
   cursor:pointer; transition:all .13s; color:var(--muted); }
 .ax-tab.active { background:var(--primary); color:#fff; border-color:var(--primary); }
@@ -28,31 +31,31 @@
 .ax-table { width:100%; border-collapse:collapse; font-size:12px; table-layout:fixed; }
 .ax-table th {
   background:#EDF2F7; padding:5px 4px; text-align:center;
-  font-size:11px; font-weight:700; color:#4A5568;
+  font-size:12px; font-weight:700; color:#4A5568;
   border:1px solid #CBD5E0; white-space:nowrap;
 }
 .ax-table td {
   padding:4px; border:1px solid #CBD5E0;
   vertical-align:middle; text-align:center;
 }
-.ax-table td.left  { text-align:left; font-size:11px; word-break:keep-all; }
-.ax-table .sub-cell { font-size:10px; color:#718096; text-align:center; }
+.ax-table td.left  { text-align:left; font-size:12px; word-break:keep-all; }
+.ax-table .sub-cell { font-size:12px; color:#5a6572; text-align:center; }
 .ax-table td.group-cell {
-  background:#EDF2F7; font-weight:700; font-size:11px;
+  background:#EDF2F7; font-weight:700; font-size:12px;
   writing-mode:vertical-lr; text-orientation:upright;
   letter-spacing:2px; width:22px; padding:2px 1px;
 }
 .section-title {
   font-size:12px; font-weight:700; color:#2D3748;
   padding:5px 8px; background:#EDF2F7;
-  border-radius:6px; margin-bottom:8px;
+  margin-bottom:8px;
 }
-.section-note { font-size:10px; color:var(--muted); margin-bottom:6px; }
+.section-note { font-size:12px; color:var(--muted); margin-bottom:6px; }
 
 /* ── O/X 토글 셀 ── */
 .ox-cell {
   min-width:28px; height:26px; cursor:pointer;
-  border-radius:4px; font-size:13px; font-weight:700;
+  font-size:13px; font-weight:700;
   display:flex; align-items:center; justify-content:center;
   margin:0 auto; transition:all .12s; user-select:none;
   touch-action:manipulation;
@@ -63,7 +66,7 @@
 /* ── ○/△/⊙ 토글 셀 ── */
 .tri-cell {
   min-width:28px; height:26px; cursor:pointer;
-  border-radius:4px; font-size:14px; font-weight:700;
+  font-size:14px; font-weight:700;
   display:flex; align-items:center; justify-content:center;
   margin:0 auto; transition:all .12s; user-select:none;
   touch-action:manipulation;
@@ -77,14 +80,15 @@
   width:100%; border:none; background:transparent;
   font-size:12px; text-align:center; outline:none; padding:0;
 }
-.ax-input:focus { background:#EBF8FF; border-radius:3px; }
+.ax-input:focus { background:#EBF8FF; }
 
 /* ── 수치 입력 셀 ── */
 .num-input {
-  width:100%; border:none; background:transparent;
-  font-size:12px; text-align:center; outline:none; padding:0;
+  width:100%; height:26px; box-sizing:border-box; border:1px solid transparent; background:transparent;
+  font-size:13px; line-height:24px; text-align:center; outline:none; padding:0 2px; font-variant-numeric:tabular-nums;
 }
-.num-input:focus { background:#EBF8FF; border-radius:3px; }
+.num-input:hover { border-color:#d9dee3; }
+.num-input:focus { background:#fff; border-color:#4d5966; }
 
 /* ── 노트 영역 ── */
 /* 일반: col2Wrap 안에서 세로 배치 */
@@ -93,7 +97,7 @@
 body.tablet-mode #notesArea { gap:12px; }
 .ax-textarea {
   width:100%; min-height:90px; border:1px solid var(--border);
-  border-radius:6px; padding:8px 10px; font-size:12px;
+  padding:8px 10px; font-size:12px;
   font-family:inherit; resize:vertical; outline:none;
   color:var(--text); background:var(--white); box-sizing:border-box;
 }
@@ -101,7 +105,7 @@ body.tablet-mode #notesArea { gap:12px; }
 
 /* ── 태블릿 모드 버튼 ── */
 .btn-tablet-toggle {
-  padding:7px 14px; border-radius:8px; border:1px solid var(--border);
+  padding:7px 14px; border:1px solid var(--border);
   background:var(--white); font-size:13px; font-weight:600;
   cursor:pointer; transition:all .15s; color:var(--text);
   touch-action:manipulation;
@@ -138,6 +142,19 @@ body.tablet-mode .ax-table td.group-cell {
 #mainLayout     { display:flex; flex-direction:column; }
 #tabletViewArea { display:contents; }
 #notesColumn    { display:none; }
+
+/* ── 일반 모드: 화면 스크롤 없음 — 3개 표가 남은 높이를 채우고 각 표 안에서만 스크롤 ── */
+@media (min-width:901px) {
+  body:not(.tablet-mode) .page-wrap { display:flex; flex-direction:column; height:100dvh; overflow:hidden; }
+  body:not(.tablet-mode) #mainLayout, body:not(.tablet-mode) #sectionsWrap { flex:1; min-height:0; display:flex; flex-direction:column; }
+  body:not(.tablet-mode) #axGrid { flex:1; min-height:0; grid-template-rows:minmax(0,1fr); }
+  body:not(.tablet-mode) #col2Wrap, body:not(.tablet-mode) #col3Wrap { min-height:0; }
+  body:not(.tablet-mode) .ax-section { display:flex; flex-direction:column; min-height:0; overflow:hidden; margin-bottom:0; }
+  body:not(.tablet-mode) #col2Wrap > .ax-section, body:not(.tablet-mode) #col3Wrap > .ax-section { flex:1 1 0; }
+  body:not(.tablet-mode) .ax-section > div:last-child { flex:1; min-height:0; overflow:auto; }
+  body:not(.tablet-mode) #noteCard1, body:not(.tablet-mode) #noteCard2 { flex:0 0 auto; min-height:0; }
+  body:not(.tablet-mode) .ax-textarea { min-height:64px; height:64px; }
+}
 
 /* ── 태블릿: page scroll 차단 ── */
 body.tablet-mode .page-wrap { overflow:hidden; }
@@ -201,6 +218,13 @@ body.tablet-mode #noteCard1 .ax-textarea,
 body.tablet-mode #noteCard2 .ax-textarea {
   flex:1; min-height:0; resize:none; font-size:13px;
 }
+
+/* ── 헤더 카드 둘째 줄: 왼쪽 점검자 · 오른쪽 작업 버튼 ── */
+.page-header > .tb-row2 { justify-content:space-between; }
+.page-header > .tb-row2 .form-field { flex-direction:row !important; align-items:center; }
+.page-header > .tb-row2 .form-input { height:32px; box-sizing:border-box; }
+.ax-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-left:auto; }
+.ax-actions .form-input, .ax-actions .btn-outline, .ax-actions .btn-primary, .ax-actions .btn-tablet-toggle { height:32px; box-sizing:border-box; }
 </style>
 <body>
 <div class="page-wrap">
@@ -209,20 +233,10 @@ body.tablet-mode #noteCard2 .ax-textarea {
   <div class="page-header">
     <div>
       <div class="page-title">부대설비 점검표</div>
-      <div class="page-sub">옥외부대설비 · 콤프레샤 · N₂ GAS 일일 점검</div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <button class="btn-tablet-toggle" id="btnTablet" onclick="toggleTabletMode()">📱 태블릿 모드</button>
-      <input class="form-input" type="date" id="inspectDate" style="width:150px">
-      <button class="btn-outline" onclick="loadData()">🔍 조회</button>
-      <button class="btn-primary" id="btnSave" onclick="saveData()" data-perm="edit">💾 저장</button>
-      <button class="btn-outline" onclick="doExcel()">📥 엑셀</button>
-      <button class="btn-outline" onclick="openInspectorMgr()">사용자 관리</button>
-    </div>
-  </div>
 
-  <!-- 점검자 -->
-  <div class="card" style="margin-bottom:12px;padding:12px 16px">
+    <div class="tb-sep"></div>
+    <div class="tb-row2">
     <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">
       <div class="form-field" style="margin:0;display:flex;align-items:center;gap:8px">
         <label class="form-label" style="margin:0;white-space:nowrap;font-weight:700">주간 점검자</label>
@@ -234,6 +248,15 @@ body.tablet-mode #noteCard2 .ax-textarea {
       </div>
       <span id="saveStatus" style="font-size:12px;color:var(--muted)"></span>
     </div>
+    <div class="ax-actions">
+      <button class="btn-tablet-toggle" id="btnTablet" onclick="toggleTabletMode()">태블릿 모드</button>
+      <input class="form-input" type="date" id="inspectDate" style="width:150px">
+      <button class="btn-outline" onclick="loadData()">조회</button>
+      <button class="btn-primary" id="btnSave" onclick="saveData()" data-perm="edit">저장</button>
+      <button class="btn-outline btn-xls" onclick="doExcel()" title="엑셀 저장"><svg class="xls-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="m9.5 12 5 5"/><path d="m14.5 12-5 5"/></svg>XLS</button>
+      <button class="btn-outline" onclick="openInspectorMgr()">사용자 관리</button>
+    </div>
+  </div>
   </div>
 
   <div id="mainLayout">
@@ -303,9 +326,10 @@ body.tablet-mode #noteCard2 .ax-textarea {
 
   </div><!-- /mainLayout -->
 
+
 <!-- 점검자 관리 모달 -->
 <div id="inspectorModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9000;align-items:center;justify-content:center" onclick="if(event.target===this)closeInspectorMgr()">
-  <div style="background:#fff;border-radius:12px;width:360px;max-width:95vw;padding:20px 24px;box-shadow:0 8px 32px rgba(0,0,0,.2)" onclick="event.stopPropagation()">
+  <div style="background:#fff;width:360px;max-width:95vw;padding:20px 24px;box-shadow:0 8px 32px rgba(0,0,0,.2)" onclick="event.stopPropagation()">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
       <span style="font-size:15px;font-weight:700;color:var(--text)">점검자 관리</span>
       <button onclick="closeInspectorMgr()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#A0AEC0;line-height:1">×</button>
@@ -437,7 +461,7 @@ function applyTabletMode() {
 
   if (tabletMode) {
     document.body.classList.add('tablet-mode');
-    if (btn)  { btn.classList.add('active'); btn.innerHTML = '💻 일반 모드'; }
+    if (btn)  { btn.classList.add('active'); btn.innerHTML = '일반 모드'; }
     if (tabs) tabs.style.display = 'flex';
     // noteCard1/2를 notesColumn으로 이동 (세로 반반)
     if (nc1 && notesCol) notesCol.appendChild(nc1);
@@ -453,7 +477,7 @@ function applyTabletMode() {
     setTabletHeight();  /* JS로 높이 직접 계산 */
   } else {
     document.body.classList.remove('tablet-mode');
-    if (btn)  { btn.classList.remove('active'); btn.innerHTML = '📱 태블릿 모드'; }
+    if (btn)  { btn.classList.remove('active'); btn.innerHTML = '태블릿 모드'; }
     if (tabs) tabs.style.display = 'none';
     // noteCard1 → col2Wrap 복귀, noteCard2 → col3Wrap 복귀
     if (nc1 && col2 && nc1.parentElement !== col2) col2.appendChild(nc1);
@@ -490,6 +514,9 @@ function setTabletHeight() {
     if (ph) used += ph.offsetHeight + 20;
     /* 점검자 카드 */
     if (ic) used += ic.offsetHeight + 12;
+    /* 하단 도구줄 */
+    var bb = document.getElementById('axBottomBar');
+    if (bb) used += bb.offsetHeight + 12;
     /* 탭 버튼 */
     if (tabs && tabs.offsetParent) used += tabs.offsetHeight + 14;
 
@@ -554,7 +581,7 @@ function buildOutdoorTable() {
       var rs = row.ns > 1 ? ' rowspan="'+row.ns+'"' : '';
       h += '<td'+rs+' style="text-align:center;font-weight:700">'+row.no+'</td>';
       h += '<td'+rs+' class="left">'+row.name+'</td>';
-      h += '<td'+rs+' class="left" style="font-size:10px">'+row.std+'</td>';
+      h += '<td'+rs+' class="left" style="font-size:12px">'+row.std+'</td>';
     }
     /* 서브 */
     h += '<td class="sub-cell">'+(row.sub||'')+'</td>';
@@ -605,7 +632,7 @@ function buildCompTable() {
     h += '<tr>';
     h += '<td style="font-weight:700">'+item.no+'</td>';
     h += '<td class="left">'+item.name+'</td>';
-    h += '<td style="font-size:10px">'+item.std+'</td>';
+    h += '<td style="font-size:12px">'+item.std+'</td>';
     COMP_MACHINES.forEach(function(m) {
       var storeDay   = item.no+'_'+m+'_day';
       var storeNight = item.no+'_'+m+'_night';
@@ -731,7 +758,7 @@ function loadData() {
       applyComp();
       applyN2Gas();
 
-      var status = res.isNew ? '📄 새 기록 (유의사항/특기사항은 이전 기록에서 인계됨)' : '✅ 저장된 기록';
+      var status = res.isNew ? '새 기록 (유의사항/특기사항은 이전 기록에서 인계됨)' : '저장된 기록';
       document.getElementById('saveStatus').textContent = status;
     });
 }
@@ -817,7 +844,7 @@ function saveData() {
   }).then(function(r){ return r.json(); })
     .then(function(res){
       if (!res.success) { alert(res.error || '저장 실패'); return; }
-      document.getElementById('saveStatus').textContent = '✅ 저장 완료';
+      document.getElementById('saveStatus').textContent = '저장 완료';
     });
 }
 
@@ -878,14 +905,14 @@ function renderInspectorModal() {
   } else {
     inspectorList.forEach(function(p) {
       html += '<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border)">'
-            + '<span style="color:var(--muted);font-size:11px;min-width:28px;text-align:right">' + p.idx + '</span>'
+            + '<span style="color:var(--muted);font-size:12px;min-width:28px;text-align:right">' + p.idx + '</span>'
             + '<input type="text" value="' + escH(p.name) + '"'
-            + ' style="flex:1;border:1px solid transparent;border-radius:4px;padding:3px 6px;font-size:13px;outline:none;font-family:inherit"'
+            + ' style="flex:1;border:1px solid transparent;padding:3px 6px;font-size:13px;outline:none;font-family:inherit"'
             + ' onfocus="this.style.borderColor=\'var(--primary)\'"'
             + ' onblur="this.style.borderColor=\'transparent\';updateInspector(' + p.idx + ',this.value)"'
             + ' onkeydown="if(event.key===\'Enter\')this.blur()">'
             + '<button onclick="deleteInspector(' + p.idx + ')"'
-            + ' style="color:#E53E3E;background:none;border:none;cursor:pointer;font-size:12px;padding:3px 8px;border-radius:4px"'
+            + ' style="color:#E53E3E;background:none;border:none;cursor:pointer;font-size:12px;padding:3px 8px"'
             + ' onmouseover="this.style.background=\'#FFF5F5\'" onmouseout="this.style.background=\'none\'">삭제</button>'
             + '</div>';
     });

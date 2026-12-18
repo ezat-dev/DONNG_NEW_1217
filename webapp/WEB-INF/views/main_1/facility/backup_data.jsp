@@ -1,203 +1,131 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ include file="../common_style.jsp" %>
+<style>/* 무채색 통일 — 이 화면의 강조색(파랑)을 진회색으로, 바깥 바탕을 공통 회색으로 */
+:root{--primary:#343b45;--primary-d:#1d2530;--primary-l:#f1f3f5;--primary-m:#c7cdd4}
+html,body{background:#f3f4f6}</style>
 <% String ctx = request.getContextPath(); %>
 <link rel="stylesheet" href="<%= ctx %>/css/tabulator/tabulator_simple.css">
 <script src="<%= ctx %>/js/highchart/highcharts.js"></script>
 <script src="<%= ctx %>/js/tabulator/tabulator.js"></script>
 <style>
+/* BACKUP-DATA — 알람 이력 · 알람 랭킹과 같은 평평한 먹색/회색 스타일 (모서리 2px, 그라디언트 · 이모지 없음) */
 * { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink:#1d2733; --sub:#4d5966; --faint:#5a6572; --rule:#c7cdd4; --line:#d9dee3; --head:#e9edf1; --soft:#f5f7f9;
+  --lift:0 1px 2px rgba(20,28,38,.06), 0 2px 6px rgba(20,28,38,.04);
+}
 html, body {
-  height: 100%; font-family: 'Segoe UI', 'Malgun Gothic', sans-serif;
-  background: #F0F4F8; color: #2D3748; overflow: hidden;
+  height:100%; font-family:'Segoe UI','Malgun Gothic',sans-serif;
+  background:#f3f4f6; color:var(--ink); overflow:hidden;
 }
-.bd-wrap { display:flex; flex-direction:column; height:100vh; padding:14px; gap:10px; }
+.bd-wrap { display:flex; flex-direction:column; height:100vh; padding:20px 24px 24px; gap:12px; }
 
-/* ── 탭 바 ── */
-.bd-topbar {
-  display:flex; align-items:center; gap:8px;
-  background:#fff; border:1px solid #E2E8F0; border-radius:10px;
-  padding:8px 14px; box-shadow:0 1px 4px rgba(0,0,0,.08); flex-shrink:0;
-}
-.bd-title { font-size:15px; font-weight:800; letter-spacing:1px; margin-right:6px; }
-.bd-divider { width:1px; height:22px; background:#E2E8F0; margin:0 4px; }
-.bd-tab {
-  display:flex; align-items:center; gap:5px; padding:6px 16px; border-radius:7px;
-  border:1px solid #E2E8F0; background:none; cursor:pointer;
-  font-size:12px; font-weight:600; color:#718096; transition:all .15s;
-}
-.bd-tab:hover { background:#F0F4F8; color:#2D3748; }
-.bd-tab.active {
-  background:linear-gradient(135deg,#3182CE,#2B6CB0); color:#fff;
-  border-color:transparent; box-shadow:0 2px 8px rgba(49,130,206,.3);
-}
-.bd-tab.alarm-tab.active {
-  background:linear-gradient(135deg,#E53E3E,#C53030);
-  box-shadow:0 2px 8px rgba(229,62,62,.3);
-}
+/* ── 제목 · 탭 ── */
+.bd-topbar { display:flex; align-items:center; gap:18px; flex-shrink:0; }
+.bd-topbar.tb-card { margin-bottom:0; padding:10px 12px; }
+.bd-title { font-size:18px; font-weight:700; letter-spacing:.02em; white-space:nowrap; }
+.bd-range { font-size:12px; color:var(--faint); white-space:nowrap; }
+.bd-divider { width:1px; height:18px; background:var(--rule); }
+.bd-wrap > .pg-tabs { margin:0; flex-shrink:0; }
 .bd-spacer { flex:1; }
 .bd-content { flex:1; min-height:0; position:relative; }
 .bd-panel { position:absolute; inset:0; display:none; flex-direction:column; gap:10px; }
 .bd-panel.active { display:flex; }
-.bd-card {
-  background:#fff; border:1px solid #E2E8F0; border-radius:10px;
-  box-shadow:0 1px 4px rgba(0,0,0,.08); overflow:hidden;
-}
+.bd-card { background:#fff; border:1px solid var(--rule); border-radius:2px; box-shadow:var(--lift); overflow:hidden; }
 .bd-card-header {
-  display:flex; align-items:center; gap:8px; padding:9px 14px;
-  background:#F0F4F8; border-bottom:1px solid #E2E8F0;
-  font-size:12px; font-weight:700; flex-shrink:0;
+  display:flex; align-items:center; gap:8px; height:36px; padding:0 14px; flex-shrink:0;
+  background:var(--head); border-bottom:1px solid #b3bcc6; font-size:12px; font-weight:600;
 }
 
 /* ── 필터 행 ── */
 .filter-row {
-  display:flex; align-items:center; gap:8px; padding:8px 14px;
-  border-bottom:1px solid #E2E8F0; background:#fafbfc;
-  flex-shrink:0; flex-wrap:wrap;
+  display:flex; align-items:center; gap:8px; padding:10px 14px;
+  border-bottom:1px solid var(--line); background:#fff; flex-shrink:0; flex-wrap:wrap;
 }
-.filter-row label { font-size:11px; font-weight:600; color:#718096; }
-.filter-row input[type="datetime-local"],
-.filter-row input[type="date"],
-.filter-row select {
-  height:28px; border:1px solid #E2E8F0; border-radius:5px;
-  padding:0 8px; font-size:11px; color:#2D3748; background:#fff; outline:none;
+.filter-row label { font-size:12px; font-weight:500; color:var(--faint); }
+.filter-row input[type="datetime-local"], .filter-row input[type="date"], .filter-row select {
+  height:32px; border:1px solid var(--rule); border-radius:2px; padding:0 8px;
+  font-family:inherit; font-size:12px; color:var(--ink); background:#fff; outline:none;
 }
-.filter-row input:focus, .filter-row select:focus { border-color:#3182CE; }
-.filter-row input[readonly] { background:#F0F4F8; color:#718096; cursor:default; }
-.btn-primary {
-  height:28px; padding:0 14px; background:#3182CE; color:#fff;
-  border:none; border-radius:5px; font-size:11px; font-weight:700;
-  cursor:pointer; transition:background .13s;
+.filter-row input:focus, .filter-row select:focus { border-color:var(--ink); }
+.filter-row input[readonly] { background:var(--soft); color:var(--faint); cursor:default; }
+.btn-primary, .btn-alarm, .btn-excel {
+  height:32px; padding:0 14px; border-radius:2px; font-family:inherit; font-size:12px; font-weight:600;
+  cursor:pointer; transition:background .13s, border-color .13s;
 }
-.btn-primary:hover { background:#2B6CB0; }
-.btn-alarm {
-  height:28px; padding:0 14px; background:#E53E3E; color:#fff;
-  border:none; border-radius:5px; font-size:11px; font-weight:700;
-  cursor:pointer; transition:background .13s;
-}
-.btn-alarm:hover { background:#C53030; }
-.btn-excel {
-  height:28px; padding:0 12px; background:#276749; color:#fff;
-  border:none; border-radius:5px; font-size:11px; font-weight:700;
-  cursor:pointer; transition:background .13s;
-}
-.btn-excel:hover { background:#1e4d35; }
-.result-count { margin-left:auto; font-size:11px; color:#718096; font-weight:600; }
+.btn-primary, .btn-alarm { background:#343b45; color:#fff; border:1px solid #343b45; }
+.btn-primary:hover, .btn-alarm:hover { background:#1d2530; border-color:#1d2530; }
+.btn-excel { background:#fff; color:var(--ink); border:1px solid var(--rule); }
+.btn-excel:hover { background:#f1f3f5; }
+.btn-primary:focus-visible, .btn-alarm:focus-visible, .btn-excel:focus-visible { outline:2px solid var(--ink); outline-offset:1px; }
+.result-count { margin-left:auto; font-size:12px; color:var(--faint); font-weight:500; }
 
 /* ── 트렌드 바디 ── */
-.trend-body {
-  display:grid; grid-template-columns:160px 160px 1fr;
-  flex:1; min-height:0; overflow:hidden;
-}
-.series-panel {
-  border-right:1px solid #E2E8F0; background:#fafbfc;
-  display:flex; flex-direction:column; overflow:hidden;
-}
-.series-panel-hd {
-  padding:7px 10px; font-size:11px; font-weight:700;
-  color:#2D3748; border-bottom:1px solid #E2E8F0;
-  background:#EDF2F7; flex-shrink:0;
+.trend-body { display:grid; grid-template-columns:160px 160px 1fr; flex:1; min-height:0; overflow:hidden; }
+.series-panel, .lot-panel { border-right:1px solid var(--line); background:#fff; display:flex; flex-direction:column; overflow:hidden; }
+.series-panel-hd, .lot-panel-hd {
+  height:32px; padding:0 10px; font-size:12px; font-weight:600; color:var(--ink);
+  border-bottom:1px solid var(--line); background:var(--soft); flex-shrink:0;
   display:flex; align-items:center; justify-content:space-between;
 }
 .series-panel-hd button {
-  font-size:10px; font-weight:600; color:#3182CE;
-  background:none; border:none; cursor:pointer; padding:0;
+  font:inherit; font-size:12px; font-weight:500; color:var(--sub); background:none; border:none; cursor:pointer; padding:0;
+  text-decoration:underline; text-underline-offset:3px;
 }
+.series-panel-hd button:hover { color:var(--ink); }
 .series-list { flex:1; overflow-y:auto; padding:6px 0; }
-.series-item {
-  display:flex; align-items:center; gap:6px;
-  padding:4px 10px; cursor:pointer; font-size:11px; color:#2D3748;
-  transition:background .1s;
-}
-.series-item:hover { background:#EBF8FF; }
-.series-item input[type="checkbox"] { cursor:pointer; accent-color:#3182CE; }
+.series-item { display:flex; align-items:center; gap:6px; padding:4px 10px; cursor:pointer; font-size:12px; color:var(--ink); transition:background .1s; }
+.series-item:hover { background:var(--soft); }
+.series-item input[type="checkbox"] { cursor:pointer; accent-color:#343b45; }
 .series-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
-/* ── 로트 패널 ── */
-.lot-panel {
-  border-right:1px solid #E2E8F0; background:#fafbfc;
-  display:flex; flex-direction:column; overflow:hidden;
-}
-.lot-panel-hd {
-  padding:7px 10px; font-size:11px; font-weight:700;
-  color:#2D3748; border-bottom:1px solid #E2E8F0;
-  background:#EDF2F7; flex-shrink:0;
-}
-.lot-search-wrap {
-  padding:5px 8px; border-bottom:1px solid #E2E8F0; flex-shrink:0;
-}
-.lot-search-wrap input {
-  width:100%; height:24px; border:1px solid #E2E8F0; border-radius:4px;
-  padding:0 6px; font-size:10px; outline:none;
-}
-.lot-search-wrap input:focus { border-color:#3182CE; }
-.lot-list { flex:1; overflow-y:auto; padding:4px 0; }
-.lot-item {
-  padding:5px 10px; font-size:10px; cursor:pointer;
-  border-bottom:1px solid #F0F4F8; line-height:1.4;
-  transition:background .1s;
-}
-.lot-item:hover { background:#EBF8FF; }
-.lot-item.active { background:#EBF8FF; border-left:3px solid #DD6B20; padding-left:7px; }
-.lot-item .lot-no { font-weight:700; color:#2B6CB0; }
-.lot-item .lot-sub { color:#718096; font-size:9px; }
-/* ── 로트 바 (trend.jsp jacup-bar 동일) ── */
+/* 로트 패널 */
+.lot-search-wrap { padding:6px 8px; border-bottom:1px solid var(--line); flex-shrink:0; }
+.lot-search-wrap input { width:100%; height:26px; border:1px solid var(--rule); border-radius:2px; padding:0 8px; font-family:inherit; font-size:12px; outline:none; }
+.lot-search-wrap input:focus { border-color:var(--ink); }
+.lot-list { flex:1; overflow-y:auto; padding:2px 0; }
+.lot-item { padding:6px 10px; font-size:12px; cursor:pointer; border-bottom:1px solid var(--hair, #e8ebef); line-height:1.4; transition:background .1s; }
+.lot-item:hover { background:var(--soft); }
+.lot-item.active { background:#e4e9ef; border-left:3px solid var(--ink); padding-left:7px; }
+.lot-item .lot-no { font-weight:600; color:var(--ink); }
+.lot-item .lot-sub { color:var(--faint); font-size:12px; }
+/* 로트 바 */
 .jacup-bar {
-  background:#fff; border:1px solid #E2E8F0;
-  border-radius:10px; padding:7px 12px;
-  box-shadow:0 1px 4px rgba(0,0,0,.08);
-  display:none; flex-wrap:wrap; align-items:center; gap:6px;
-  flex-shrink:0; margin:0 0 4px 0;
+  background:#fff; border-bottom:1px solid var(--line); padding:7px 12px;
+  display:none; flex-wrap:wrap; align-items:center; gap:6px; flex-shrink:0; margin:0;
 }
 .jacup-pill {
-  display:inline-flex; align-items:center; gap:5px;
-  padding:3px 9px; border-radius:16px;
-  border:1px solid rgba(221,107,32,.4);
-  background:rgba(221,107,32,.08);
-  font-size:11px; font-weight:600; color:#7B341E;
-  cursor:pointer; transition:all .13s; user-select:none;
+  display:inline-flex; align-items:center; gap:5px; padding:2px 9px; border-radius:2px;
+  border:1px solid var(--rule); background:#fff; font-size:12px; font-weight:500; color:var(--ink);
+  cursor:pointer; transition:background .13s; user-select:none;
 }
-.jacup-pill:hover { background:rgba(221,107,32,.18); }
+.jacup-pill:hover { background:var(--soft); }
 .jacup-pill.hidden { opacity:.4; text-decoration:line-through; }
 .jacup-pill-dot { width:7px; height:7px; border-radius:50%; background:#DD6B20; flex-shrink:0; }
-.cht-jacup-lbl {
-  display:inline-block;
-  background:rgba(221,107,32,0.45) !important;
-  backdrop-filter:blur(2px);
-  color:#fff; font-size:11px; font-weight:700;
-  padding:2px 7px; border-radius:5px; line-height:1.5;
-}
-.chart-wrap { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+.cht-jacup-lbl { display:inline-block; background:rgba(221,107,32,0.45) !important; backdrop-filter:blur(2px); color:#fff; font-size:11px; font-weight:700; padding:2px 7px; border-radius:2px; line-height:1.5; }
+.chart-wrap { flex:1; min-width:0; display:flex; flex-direction:column; gap:0; }
 #trendChart { flex:1; min-height:0; }
 
 /* ── 알람 테이블 ── */
-.table-area { flex:1; min-height:0; display:block; overflow:hidden; background:#fafbfc; }
+.table-area { flex:1; min-height:0; display:block; overflow:hidden; background:#fff; }
 #alarm-table { height:100%; }
-.tabulator { border:none !important; background:#fafbfc !important; }
-.tabulator .tabulator-header { background:#EDF2F7 !important; border-bottom:2px solid #E2E8F0 !important; }
-.tabulator .tabulator-header .tabulator-col {
-  background:#EDF2F7 !important; font-size:11px !important;
-  font-weight:700 !important; color:#2D3748 !important;
-  border-right:1px solid #E2E8F0 !important;
-}
-.tabulator .tabulator-row { font-size:11px !important; border-bottom:1px solid #F0F4F8 !important; }
-.tabulator .tabulator-row:hover { background:#EBF8FF !important; }
-.tabulator .tabulator-row .tabulator-cell { padding:5px 8px !important; }
-.tabulator .tabulator-row.tabulator-row-even { background:#FAFBFC !important; }
-.cell-bcf { font-weight:700; color:#2B6CB0; }
+.tabulator { border:none !important; background:#fff !important; }
+.tabulator .tabulator-header { background:var(--head) !important; border-bottom:1px solid #b3bcc6 !important; }
+.tabulator .tabulator-header .tabulator-col { background:var(--head) !important; font-size:12px !important; font-weight:500 !important; color:var(--ink) !important; border-right:1px solid var(--line) !important; }
+.tabulator .tabulator-row { font-size:12px !important; border-bottom:1px solid var(--line) !important; }
+.tabulator .tabulator-row:hover { background:#f7f8fa !important; }
+.tabulator .tabulator-row .tabulator-cell { padding:6px 8px !important; border-right:1px solid var(--line) !important; }
+.tabulator .tabulator-row.tabulator-row-even { background:#fff !important; }
+.cell-bcf { font-weight:600; color:var(--ink); }
 
 /* ── 로딩 오버레이 ── */
 .loading-overlay {
-  position:absolute; inset:0; background:rgba(247,250,252,.82);
-  display:none; align-items:center; justify-content:center;
-  z-index:99; border-radius:10px; flex-direction:column; gap:12px;
+  position:absolute; inset:0; background:rgba(255,255,255,.8);
+  display:none; align-items:center; justify-content:center; z-index:99; flex-direction:column; gap:12px;
 }
 .loading-overlay.show { display:flex; }
-.spinner {
-  width:34px; height:34px; border:3px solid #BEE3F8;
-  border-top-color:#3182CE; border-radius:50%;
-  animation:spin .7s linear infinite;
-}
+.spinner { width:30px; height:32px; border:3px solid #d9dee3; border-top-color:#343b45; border-radius:50%; animation:spin .7s linear infinite; }
 @keyframes spin { to { transform:rotate(360deg); } }
-.loading-overlay span { font-size:12px; font-weight:600; color:#3182CE; }
+.loading-overlay span { font-size:12px; font-weight:500; color:var(--sub); }
 </style>
 </head>
 
@@ -205,17 +133,15 @@ html, body {
 <div class="bd-wrap">
 
   <!-- ── 탭 바 ── -->
-  <div class="bd-topbar">
-    <span class="bd-title">&#128190; BACKUP-DATA</span>
-    <span style="font-size:11px;color:#718096;font-weight:600;">데이터 범위: 2026-07-13 까지</span>
-    <div class="bd-divider"></div>
-    <button class="bd-tab active" id="tab-trend" onclick="switchTab('trend')">
-      <span>&#128200;</span> 트렌드
-    </button>
-    <button class="bd-tab alarm-tab" id="tab-alarm" onclick="switchTab('alarm')">
-      <span>&#128276;</span> 과거 알람
-    </button>
+  <div class="bd-topbar tb-card">
+    <span class="bd-title">BACKUP-DATA</span>
     <div class="bd-spacer"></div>
+    <span class="bd-range">데이터 범위: 2026-07-13 까지</span>
+  </div>
+
+  <div class="pg-tabs bd-tabs">
+    <button class="active" id="tab-trend" onclick="switchTab('trend')">트렌드</button>
+    <button class="alarm-tab" id="tab-alarm" onclick="switchTab('alarm')">과거 알람</button>
   </div>
 
   <div class="bd-content">
@@ -223,7 +149,7 @@ html, body {
     <!-- ────── 트렌드 패널 ────── -->
     <div class="bd-panel active" id="panel-trend">
       <div class="bd-card" style="display:flex;flex-direction:column;flex:1;min-height:0;position:relative;">
-        <div class="bd-card-header"><span>&#128200;</span> 트렌드 조회 (htms DB)</div>
+        <div class="bd-card-header">트렌드 조회 (htms DB)</div>
         <div class="filter-row">
           <label>설비</label>
           <select id="trend-equip" onchange="loadTrend()">
@@ -245,8 +171,8 @@ html, body {
           <label>종료</label>
           <input type="datetime-local" id="trend-end"   value="2026-07-13T23:59" max="2026-07-13T23:59">
           <button class="btn-primary" onclick="loadTrend()">조회</button>
-          <button class="btn-excel" id="btn-png" onclick="downloadChartPng()" style="display:none">&#128247; PNG</button>
-          <button class="btn-excel" id="btn-xls" onclick="downloadChartXls()" style="display:none">&#128202; 엑셀</button>
+          <button class="btn-excel" id="btn-png" onclick="downloadChartPng()" style="display:none">PNG</button>
+          <button class="btn-excel btn-xls" id="btn-xls" onclick="downloadChartXls()" style="display:none" title="엑셀 저장"><svg class="xls-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="m9.5 12 5 5"/><path d="m14.5 12-5 5"/></svg>XLS</button>
           <span class="result-count" id="trend-count"></span>
         </div>
         <!-- 로딩 오버레이 (트렌드) -->
@@ -257,12 +183,12 @@ html, body {
         <div class="trend-body">
           <!-- 좌1: 로트 검색 -->
           <div class="lot-panel">
-            <div class="lot-panel-hd">&#128230; 로트</div>
+            <div class="lot-panel-hd">로트</div>
             <div class="lot-search-wrap">
               <input type="text" id="lot-search" placeholder="로트번호 검색..." oninput="filterLotList()">
             </div>
             <div class="lot-list" id="lot-list">
-              <div style="padding:16px 10px;font-size:10px;color:#A0AEC0;">조회 후 표시</div>
+              <div style="padding:16px 10px;font-size:12px;color:#5a6572;">조회 후 표시</div>
             </div>
           </div>
           <!-- 좌2: 시리즈 선택 -->
@@ -272,7 +198,7 @@ html, body {
               <button onclick="toggleAllSeries(true)">전체</button>
             </div>
             <div class="series-list" id="series-list">
-              <div style="padding:20px 10px;font-size:11px;color:#A0AEC0;">조회 후 표시</div>
+              <div style="padding:20px 10px;font-size:12px;color:#5a6572;">조회 후 표시</div>
             </div>
           </div>
           <!-- 우: 차트 -->
@@ -287,7 +213,7 @@ html, body {
     <!-- ────── 과거 알람 패널 ────── -->
     <div class="bd-panel" id="panel-alarm">
       <div class="bd-card" style="display:flex;flex-direction:column;flex:1;min-height:0;">
-        <div class="bd-card-header"><span>&#128276;</span> 과거 알람 이력 (htms DB)</div>
+        <div class="bd-card-header">과거 알람 이력 (htms DB)</div>
         <div class="filter-row">
           <label>설비</label>
           <select id="alarm-equip">
@@ -310,7 +236,7 @@ html, body {
           <label>종료일</label>
           <input type="date" id="alarm-end"   value="2026-07-13">
           <button class="btn-alarm" onclick="loadAlarms()">조회</button>
-          <button class="btn-excel" onclick="exportExcel()">&#128190; 엑셀</button>
+          <button class="btn-excel btn-xls" onclick="exportExcel()" title="엑셀 저장"><svg class="xls-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="m9.5 12 5 5"/><path d="m14.5 12-5 5"/></svg>XLS</button>
           <span class="result-count" id="alarm-count"></span>
         </div>
         <div class="table-area">
@@ -747,7 +673,7 @@ function renderLotList(q) {
     return (no+cu+pr).toLowerCase().indexOf(q.toLowerCase()) !== -1;
   });
   if (!items.length) {
-    list.innerHTML = '<div style="padding:16px 10px;font-size:10px;color:#A0AEC0;">'+(bdLotAll.length?'검색 결과 없음':'로트 없음')+'</div>';
+    list.innerHTML = '<div style="padding:16px 10px;font-size:12px;color:#5a6572;">'+(bdLotAll.length?'검색 결과 없음':'로트 없음')+'</div>';
     return;
   }
   var html = '';
@@ -780,7 +706,7 @@ function renderLotBar() {
   var bar = document.getElementById('lot-bar');
   if (!bdJacups.length) { bar.style.display = 'none'; return; }
   bar.style.display = 'flex';
-  var html = '<span style="font-size:11px;font-weight:700;color:#DD6B20;flex-shrink:0;margin-right:2px">작업지시</span>';
+  var html = '<span style="font-size:12px;font-weight:700;color:#DD6B20;flex-shrink:0;margin-right:2px">작업지시</span>';
   bdJacups.forEach(function(j){
     var no  = lotVal(j,'WORK_INDCT_NUM');
     var vis = bdJacupVis[no] !== false;
@@ -809,7 +735,7 @@ function applyBdJacupToChart() {
         useHTML: true,
         text: '<span class="cht-jacup-lbl">'
             + (cu ? '&#127968; ' + cu + '<br>' : '')
-            + (pr ? '<span style="font-size:11px;font-weight:500">' + pr + '</span><br>' : '')
+            + (pr ? '<span style="font-size:12px;font-weight:500">' + pr + '</span><br>' : '')
             + '<span style="font-size:10px;font-weight:600;opacity:.82">' + no + '</span>'
             + '</span>',
         rotation: 0, align: 'left', x: 3, y: 14

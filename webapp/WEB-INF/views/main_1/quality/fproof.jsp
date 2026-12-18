@@ -1,160 +1,115 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ include file="../common_style.jsp" %>
+<style>/* 무채색 통일 — 이 화면의 강조색(파랑)을 진회색으로, 바깥 바탕을 공통 회색으로 */
+:root{--primary:#343b45;--primary-d:#1d2530;--primary-l:#f1f3f5;--primary-m:#c7cdd4}
+html,body{background:#f3f4f6}</style>
 <style>
-/* ── 레이아웃 ── */
-.fp-header {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 16px;
+/* ══ F/PROOF SAVE ══
+   알람 이력(YM 프론트 스타일)과 같은 틀 — 위 한 줄 제목 · 표 하나(머리 #e9edf1, 행 40px, 세로 구분선).
+   글씨는 색 없이(먹색 · 회색과 굵기). 좌: 등록 가능 태그 → 우: F/PROOF 지정 알람 (행을 누르면 반대편으로 이동) */
+.fp-page {
+  --ink: #1d2733; --sub: #4d5966; --faint: #5a6572; --rule: #c7cdd4; --line: #d9dee3;
+  --lift: 0 1px 2px rgba(20, 28, 38, .06), 0 2px 6px rgba(20, 28, 38, .04);
+  height: 100vh; display: flex; flex-direction: column;
+  padding: 20px 24px 24px; overflow: hidden;
+  background: #f3f4f6; color: var(--ink); font-variant-numeric: tabular-nums;
 }
-.fp-title-wrap { display: flex; flex-direction: column; gap: 2px; }
-.fp-title { font-size: 18px; font-weight: 900; color: var(--text); }
-.fp-sub   { font-size: 12px; color: var(--muted); font-weight: 600; }
+.fp-page *, .fp-page *::before, .fp-page *::after { box-sizing: border-box; }
 
-.fp-equip-wrap { display: flex; align-items: center; gap: 8px; }
-.fp-equip-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+/* 위 한 줄 */
+.fp-top { flex-shrink: 0; display: flex; align-items: center; gap: 14px; }
+.fp-top.tb-card { padding: 10px 12px; }
+.fp-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+.fp-equip-wrap { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.fp-equip-label { font-size: 12px; color: var(--faint); }
 .fp-equip-select {
-  padding: 7px 14px; border-radius: 9px;
-  border: 1px solid var(--border); background: var(--white);
-  font-size: 14px; font-weight: 700; color: var(--text);
-  cursor: pointer; min-width: 140px;
-  font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+  height: 32px; min-width: 140px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 2px;
+  background: #fff; color: var(--ink); font-family: inherit; font-size: 13px; outline: none; cursor: pointer;
 }
-.fp-equip-select:focus { outline: none; border-color: var(--primary); }
+.fp-equip-select:focus { border-color: var(--ink); }
 
-.fp-panels {
-  display: flex; gap: 14px;
-  height: calc(100vh - 120px);
-}
-
-/* ── 패널 공통 ── */
+/* 표 두 개 */
+.fp-panels { flex: 1; min-height: 0; display: flex; gap: 12px; }
 .fp-panel {
-  flex: 1; display: flex; flex-direction: column;
-  background: var(--white); border: 1px solid var(--border);
-  border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.05);
-  overflow: hidden; min-width: 0;
+  flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid var(--rule); border-radius: 2px; background: #fff; box-shadow: var(--lift);
 }
 .fp-panel-hd {
-  padding: 12px 16px; border-bottom: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: space-between;
-  flex-shrink: 0;
+  flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
+  height: 36px; padding: 0 12px; border-bottom: 1px solid #b3bcc6; background: #e9edf1;
 }
-.fp-panel-title { font-size: 13px; font-weight: 800; color: var(--text); }
-.fp-badge {
-  font-size: 11px; font-weight: 700; border-radius: 20px;
-  padding: 2px 10px;
-}
-.badge-avail  { background: var(--bg); color: var(--muted); }
-.badge-sel    { background: #C6F6D5; color: #276749; }
+.fp-panel-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+.fp-badge { font-size: 12px; color: var(--sub); font-weight: 500; }
 
-.fp-list {
-  flex: 1; overflow-y: auto; padding: 8px;
-  display: flex; flex-direction: column; gap: 5px;
-}
-.fp-list::-webkit-scrollbar { width: 4px; }
-.fp-list::-webkit-scrollbar-thumb { background: #CBD5E0; border-radius: 2px; }
+.fp-thead, .fp-item { display: grid; align-items: stretch; }
+.fp-panel-left  .fp-thead, .fp-panel-left  .fp-item { grid-template-columns: 76px 140px 64px minmax(0, 1fr) 32px; }
+.fp-panel-right .fp-thead, .fp-panel-right .fp-item { grid-template-columns: 32px 76px 140px 64px minmax(0, 1fr); }
+.fp-thead { flex-shrink: 0; height: 30px; border-bottom: 1px solid var(--line); background: #f5f7f9; }
+.fp-thead > span { display: block; padding: 0 10px; line-height: 30px; font-size: 12px; font-weight: 500; color: var(--faint); white-space: nowrap; }
+.fp-thead > span + span, .fp-item > * + * { border-left: 1px solid var(--line); }
 
-/* ── 태그 아이템 ── */
+.fp-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #c3c9d0 transparent; }
+
+/* 행 */
 .fp-item {
-  border-radius: 9px; padding: 10px 14px;
-  border: 1.5px solid var(--border);
-  cursor: pointer; user-select: none;
-  display: flex; align-items: center; gap: 10px;
-  transition: border-color .12s, background .12s, box-shadow .12s;
-  background: #FAFBFC;
+  height: 40px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--sub);
+  cursor: pointer; user-select: none; background: #fff;
 }
-.fp-item:hover { border-color: var(--primary); background: #EBF8FF; box-shadow: 0 1px 4px rgba(49,130,206,.1); }
+.fp-item > * { display: block; min-width: 0; padding: 0 10px; line-height: 40px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fp-item:hover { background: #f7f8fa; }
+.fp-seq { font-weight: 600; color: var(--ink); text-align: center; }
+.fp-item-name { color: var(--sub); }
+.fp-item-msg { color: var(--ink); }
+.fp-arrow { padding: 0 !important; text-align: center; color: var(--faint); font-size: 15px; font-weight: 600; }
+.fp-item:hover .fp-arrow { color: var(--ink); }
 
-.fp-seq {
-  flex-shrink: 0; min-width: 36px; height: 36px;
-  display: flex; align-items: center; justify-content: center;
-  background: var(--bg); border-radius: 8px;
-  font-size: 12px; font-weight: 800; color: var(--muted);
-  line-height: 1;
-}
-.fp-item:hover .fp-seq { background: #D6EAF8; color: var(--primary); }
+/* 등급 — 색 없이 굵기로 */
+.fp-lv { text-align: center; font-size: 12px; font-weight: 400; color: var(--faint); }
+.lv-3 { font-weight: 700; color: var(--ink); }
+.lv-2 { font-weight: 600; color: var(--ink); }
+.lv-1 { font-weight: 400; color: var(--faint); }
 
-.fp-item-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.fp-item-row1 { display: flex; align-items: center; gap: 7px; }
-.fp-item-name { font-size: 11px; font-weight: 700; color: var(--muted); }
-.fp-lv {
-  font-size: 10px; font-weight: 800; border-radius: 5px; padding: 1px 7px; flex-shrink: 0;
-}
-.lv-1 { background: #EBF8FF; color: #2B6CB0; }
-.lv-2 { background: #FFFAF0; color: #C05621; }
-.lv-3 { background: #FFF5F5; color: #C53030; }
-
-.fp-item-row2 { display: flex; align-items: center; gap: 6px; }
-.fp-item-msg  { font-size: 13px; font-weight: 800; color: var(--text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-.fp-item-new { background: #EBF8FF !important; border-color: #90CDF4 !important; }
-.fp-item-new .fp-seq { background: #BEE3F8; color: #2B6CB0; }
+/* 방금 지정한 항목 */
+.fp-item-new .fp-item-msg { font-weight: 600; }
 .fp-save-tag {
-  flex-shrink: 0; font-size: 10px; font-weight: 800;
-  color: #2B6CB0; background: #BEE3F8;
-  border-radius: 4px; padding: 1px 7px; margin-left: 4px;
+  margin-left: 8px; padding: 0 6px; border: 1px solid var(--rule); border-radius: 2px;
+  font-size: 12px; font-weight: 700; color: var(--ink); background: #f1f3f5;
 }
 
-/* 화살표 아이콘 */
-.fp-arrow {
-  flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 13px; font-weight: 900; transition: background .12s;
-}
-.fp-panel-left  .fp-arrow { background: #EBF8FF; color: var(--primary); }
-.fp-panel-right .fp-arrow { background: #FFF5F5; color: #E53E3E; }
-.fp-item:hover .fp-arrow  { filter: brightness(.92); }
-
-/* ── 애니메이션 ── */
-@keyframes toRight {
-  0%   { transform: translateX(0);    opacity: 1; }
-  100% { transform: translateX(48px); opacity: 0; }
-}
-@keyframes toLeft {
-  0%   { transform: translateX(0);     opacity: 1; }
-  100% { transform: translateX(-48px); opacity: 0; }
-}
-@keyframes fadeSlideIn {
-  0%   { transform: translateX(-16px); opacity: 0; }
-  100% { transform: translateX(0);     opacity: 1; }
-}
-@keyframes fadeSlideInR {
-  0%   { transform: translateX(16px);  opacity: 0; }
-  100% { transform: translateX(0);     opacity: 1; }
-}
-
+/* 이동 애니메이션 */
+@keyframes toRight { 0% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(48px); opacity: 0; } }
+@keyframes toLeft { 0% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(-48px); opacity: 0; } }
+@keyframes fadeSlideIn { 0% { transform: translateX(-16px); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
+@keyframes fadeSlideInR { 0% { transform: translateX(16px); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
 .fp-item.anim-out-r { animation: toRight .18s ease forwards; pointer-events: none; }
 .fp-item.anim-out-l { animation: toLeft  .18s ease forwards; pointer-events: none; }
 .fp-item.anim-in-r  { animation: fadeSlideIn  .2s ease both; }
 .fp-item.anim-in-l  { animation: fadeSlideInR .2s ease both; }
-
-/* 빈 상태 */
-.fp-empty {
-  flex: 1; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 8px;
-  color: var(--muted); pointer-events: none;
+@media (prefers-reduced-motion: reduce) {
+  .fp-item.anim-out-r, .fp-item.anim-out-l, .fp-item.anim-in-r, .fp-item.anim-in-l { animation-duration: .01s; }
 }
-.fp-empty-icon { font-size: 32px; opacity: .25; }
-.fp-empty-txt  { font-size: 12px; font-weight: 600; }
 
-/* ── 중앙 화살표 구분 영역 ── */
-.fp-mid {
-  display: flex; flex-direction: column; align-items: center;
-  justify-content: center; gap: 6px; flex-shrink: 0; width: 32px;
-  color: #CBD5E0;
-}
+.fp-empty { display: grid; place-items: center; height: 100%; min-height: 80px; font-size: 13px; color: var(--faint); pointer-events: none; }
+.fp-empty-txt { font-size: 13px; }
+
+/* 가운데 화살표 */
+.fp-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; width: 20px; color: #5a6572; }
 .fp-mid-arrow { font-size: 20px; line-height: 1; }
+
+@media (max-height: 820px) {
+  .fp-item { height: 34px; }
+  .fp-item > * { line-height: 34px; }
+}
 </style>
 
 <body>
-<div class="page-wrap">
+<div class="page-wrap fp-page">
 
-  <div class="fp-header">
-    <div class="fp-title-wrap">
-      <div class="fp-title">F/PROOF SAVE</div>
-      <div class="fp-sub">설비별 F/PROOF 대상 알람 태그 지정</div>
-    </div>
+  <header class="fp-top tb-card">
+    <h2 class="fp-title">F/PROOF SAVE</h2>
+    <span class="tb-divider"></span>
     <div class="fp-equip-wrap">
-      <span class="fp-equip-label">설비 선택</span>
+      <label class="fp-equip-label" for="equipSelect">설비</label>
       <select class="fp-equip-select" id="equipSelect" onchange="loadList(this.value)">
         <option value="dongwoo_01">침탄 1호기</option>
         <option value="dongwoo_02">침탄 2호기</option>
@@ -170,37 +125,38 @@
         <option value="dongwoo_12">침탄 12호기</option>
       </select>
     </div>
-  </div>
+  </header>
 
   <div class="fp-panels">
 
     <!-- 좌측: 미지정 태그 -->
-    <div class="fp-panel fp-panel-left">
+    <section class="fp-panel fp-panel-left">
       <div class="fp-panel-hd">
         <span class="fp-panel-title" id="availPanelTitle">1호기 등록 가능 알람 태그</span>
         <span class="fp-badge badge-avail" id="availBadge">0건</span>
       </div>
+      <div class="fp-thead"><span>태그</span><span>태그명</span><span>등급</span><span>알람 내용</span><span></span></div>
       <div class="fp-list" id="availList">
-        <div class="fp-empty"><div class="fp-empty-icon">📋</div><div class="fp-empty-txt">불러오는 중…</div></div>
+        <div class="fp-empty"><div class="fp-empty-txt">불러오는 중…</div></div>
       </div>
-    </div>
+    </section>
 
     <!-- 중앙 화살표 -->
     <div class="fp-mid">
       <div class="fp-mid-arrow">›</div>
-      <div class="fp-mid-arrow">›</div>
     </div>
 
     <!-- 우측: 지정된 태그 -->
-    <div class="fp-panel fp-panel-right">
+    <section class="fp-panel fp-panel-right">
       <div class="fp-panel-hd">
         <span class="fp-panel-title">F/PROOF 지정 알람</span>
         <span class="fp-badge badge-sel" id="selBadge">0건</span>
       </div>
+      <div class="fp-thead"><span></span><span>태그</span><span>태그명</span><span>등급</span><span>알람 내용</span></div>
       <div class="fp-list" id="selList">
-        <div class="fp-empty"><div class="fp-empty-icon">🎯</div><div class="fp-empty-txt">지정된 알람이 없습니다</div></div>
+        <div class="fp-empty"><div class="fp-empty-txt">지정된 알람이 없습니다</div></div>
       </div>
-    </div>
+    </section>
 
   </div>
 </div>
@@ -249,23 +205,17 @@ function buildItem(t, dir) {
   div.className = 'fp-item';
   div.dataset.tagId = t.tagId;
   var lvText = t.level === 3 ? 'ERROR' : t.level === 2 ? 'WARN' : 'INFO';
-  var arrow  = dir === 'right' ? '›' : '‹';
+  var arrow  = '<span class="fp-arrow">' + (dir === 'right' ? '›' : '‹') + '</span>';
   var isNew  = (dir === 'left') && newlyAdded[t.tagId];
   if (isNew) div.classList.add('fp-item-new');
   div.innerHTML =
-    (dir === 'right' ? '' : '<div class="fp-arrow">' + arrow + '</div>') +
-    '<div class="fp-seq">' + t.tagId + '</div>' +
-    '<div class="fp-item-info">' +
-      '<div class="fp-item-row1">' +
-        '<span class="fp-item-name">' + esc(t.tagName) + '</span>' +
-        '<span class="fp-lv lv-' + t.level + '">' + lvText + '</span>' +
-      '</div>' +
-      '<div class="fp-item-row2">' +
-        '<span class="fp-item-msg">' + esc(t.alarmMsg) + '</span>' +
-        (isNew ? '<span class="fp-save-tag">SAVE</span>' : '') +
-      '</div>' +
-    '</div>' +
-    (dir === 'right' ? '<div class="fp-arrow">' + arrow + '</div>' : '');
+    (dir === 'right' ? '' : arrow) +
+    '<span class="fp-seq">' + esc(t.tagId) + '</span>' +
+    '<span class="fp-item-name" title="' + esc(t.tagName) + '">' + esc(t.tagName) + '</span>' +
+    '<span class="fp-lv lv-' + t.level + '">' + lvText + '</span>' +
+    '<span class="fp-item-msg" title="' + esc(t.alarmMsg) + '">' + esc(t.alarmMsg) +
+      (isNew ? '<span class="fp-save-tag">SAVE</span>' : '') + '</span>' +
+    (dir === 'right' ? arrow : '');
   div.addEventListener('click', function() {
     dir === 'right' ? moveToSel(t, div) : moveToAvail(t, div);
   });
@@ -335,9 +285,8 @@ function updateBadges(availCnt, selCnt) {
 }
 
 function emptyHtml(dir) {
-  var icon = dir === 'right' ? '📋' : '🎯';
   var txt  = dir === 'right' ? '등록 가능한 태그가 없습니다' : '지정된 알람이 없습니다';
-  return '<div class="fp-empty"><div class="fp-empty-icon">' + icon + '</div><div class="fp-empty-txt">' + txt + '</div></div>';
+  return '<div class="fp-empty"><div class="fp-empty-txt">' + txt + '</div></div>';
 }
 
 function setLoading() {

@@ -1,171 +1,148 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ include file="../common_style.jsp" %>
+<style>/* 무채색 통일 — 이 화면의 강조색(파랑)을 진회색으로, 바깥 바탕을 공통 회색으로 */
+:root{--primary:#343b45;--primary-d:#1d2530;--primary-l:#f1f3f5;--primary-m:#c7cdd4}
+html,body{background:#f3f4f6}</style>
 <style>
-.fl-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-.fl-title-wrap { display: flex; flex-direction: column; gap: 2px; }
-.fl-title { font-size: 18px; font-weight: 900; color: var(--text); }
-.fl-sub   { font-size: 12px; color: var(--muted); font-weight: 600; }
+/* ══ F/PROOF LIST ══
+   알람 이력(YM 프론트 스타일)과 같은 틀 — 위 한 줄 제목 · 조회 줄 · 표 두 개(머리 #e9edf1, 행 40px, 세로 구분선).
+   글씨는 색 없이(먹색 · 회색과 굵기). 좌: 세션 → 우: 선택한 세션의 알람 상세 */
+.fl-page {
+  --ink: #1d2733; --sub: #4d5966; --faint: #5a6572; --rule: #c7cdd4; --line: #d9dee3;
+  --lift: 0 1px 2px rgba(20, 28, 38, .06), 0 2px 6px rgba(20, 28, 38, .04);
+  height: 100vh; display: flex; flex-direction: column;
+  padding: 20px 24px 24px; overflow: hidden;
+  background: #f3f4f6; color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.fl-page *, .fl-page *::before, .fl-page *::after { box-sizing: border-box; }
 
-.fl-filter { display: flex; align-items: center; gap: 8px; }
+/* 위 한 줄 */
+.fl-top { flex-shrink: 0; display: flex; align-items: baseline; gap: 14px; padding: 0; }
+.fl-title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+
+/* 조회 줄 */
+.fl-filter { flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0; }
 .fl-date-input {
-  padding: 7px 10px; border-radius: 9px;
-  border: 1px solid var(--border); background: var(--white);
-  font-size: 13px; font-weight: 700; color: var(--text);
-  font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+  width: 140px; height: 32px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 2px;
+  background: #fff; color: var(--ink); font-family: inherit; font-size: 13px; outline: none;
 }
-.fl-date-input:focus { outline: none; border-color: var(--primary); }
-.fl-sep { color: var(--muted); font-weight: 700; }
+.fl-date-input:focus { border-color: var(--ink); }
+.fl-sep { font-size: 12px; color: var(--faint); }
 .fl-btn {
-  padding: 7px 18px; border-radius: 9px;
-  background: var(--primary); color: #fff;
-  border: none; font-size: 13px; font-weight: 700;
-  cursor: pointer; font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+  height: 32px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 2px;
+  background: #fff; color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
 }
-.fl-btn:hover { filter: brightness(.9); }
-.fl-btn-excel { background: #38A169; }
-.fl-btn-excel:hover { filter: brightness(.9); }
-.fl-btn-excel:disabled { background: #A0AEC0; cursor: not-allowed; filter: none; }
+.fl-btn:hover:not(:disabled) { background: #f1f3f5; }
+.fl-btn:disabled { color: var(--faint); cursor: default; }
+.fl-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 
-/* panels */
-.fl-panels { display: flex; gap: 14px; height: calc(100vh - 120px); }
+/* 표 두 개 */
+.fl-panels { flex: 1; min-height: 0; display: flex; gap: 12px; }
 .fl-panel {
-  flex: 1; display: flex; flex-direction: column;
-  background: var(--white); border: 1px solid var(--border);
-  border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.05);
-  overflow: hidden; min-width: 0;
+  min-width: 0; display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid var(--rule); border-radius: 2px; background: #fff; box-shadow: var(--lift);
 }
+.fl-panel-sessions { flex: 0 0 44%; }
+.fl-panel-detail { flex: 1; }
 .fl-panel-hd {
-  padding: 12px 16px; border-bottom: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: space-between;
-  flex-shrink: 0;
+  flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
+  height: 36px; padding: 0 12px; border-bottom: 1px solid #b3bcc6; background: #e9edf1;
 }
-.fl-panel-title { font-size: 13px; font-weight: 800; color: var(--text); }
-.fl-badge { font-size: 11px; font-weight: 700; border-radius: 20px; padding: 2px 10px; }
-.badge-session { background: var(--bg); color: var(--muted); }
-.badge-alarm   { background: #FFF5F5; color: #C53030; }
+.fl-panel-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+.fl-badge { font-size: 12px; font-weight: 500; color: var(--sub); }
 
-/* session list */
-.fl-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 5px; }
-.fl-list::-webkit-scrollbar { width: 4px; }
-.fl-list::-webkit-scrollbar-thumb { background: #CBD5E0; border-radius: 2px; }
+/* 세션 표 */
+.fl-thead, .fl-session { display: grid; grid-template-columns: 76px 64px minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+.fl-thead { flex-shrink: 0; height: 30px; border-bottom: 1px solid var(--line); background: #f5f7f9; }
+.fl-thead > span { display: block; padding: 0 10px; line-height: 30px; font-size: 12px; font-weight: 500; color: var(--faint); white-space: nowrap; }
+.fl-thead > span + span, .fl-session > * + * { border-left: 1px solid var(--line); }
+.fl-thead > span:nth-child(-n+2), .fl-session > span:nth-child(-n+2) { text-align: center; }
 
-.fl-session {
-  border-radius: 9px; padding: 10px 14px;
-  border: 1.5px solid var(--border);
-  cursor: pointer; user-select: none;
-  background: #FAFBFC;
-  transition: border-color .12s, background .12s;
-}
-.fl-session:hover  { border-color: var(--primary); background: #EBF8FF !important; }
-.fl-session.active { border-color: var(--primary); background: #EBF8FF !important; }
+.fl-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #c3c9d0 transparent; }
+.fl-session { height: 40px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--sub); cursor: pointer; user-select: none; }
+.fl-session > * { display: block; min-width: 0; padding: 0 10px; line-height: 40px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 날짜별 구분 (흰색 / 옅은 회색 교번) */
+.fl-date-c0 { background: #fff; }
+.fl-date-c1 { background: #f8f9fb; }
+.fl-session:hover { background: #f1f3f5; }
+.fl-session.active { background: #e9edf1; box-shadow: inset 3px 0 0 var(--ink); }
+.fl-equip { font-weight: 600; color: var(--ink); }
+.fl-alarm-cnt { font-weight: 600; color: var(--ink); }
+.fl-alarm-cnt.zero { font-weight: 400; color: var(--faint); }
+.fl-time-val { color: var(--sub); }
+.fl-time-null { font-weight: 600; color: var(--ink); }
 
-/* 날짜별 색 구분 (회색/흰색 교번) */
-.fl-date-c0 { background: #F4F4F4; border-color: #DCDCDC; }
-.fl-date-c1 { background: #FFFFFF; border-color: var(--border); }
-
-.fl-session-row1 { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-.fl-equip-badge  {
-  font-size: 12px; font-weight: 900; color: #fff;
-  background: var(--primary); border-radius: 6px; padding: 2px 10px; flex-shrink: 0;
-}
-.fl-alarm-cnt {
-  margin-left: auto; font-size: 11px; font-weight: 800;
-  color: #C53030; background: #FFF5F5; border-radius: 10px; padding: 1px 8px;
-}
-.fl-alarm-cnt.zero { color: var(--muted); background: var(--bg); }
-
-.fl-session-row2 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.fl-time-label { font-size: 10px; font-weight: 700; color: var(--muted); }
-.fl-time-val   { font-size: 11px; font-weight: 800; color: var(--text); }
-.fl-time-arrow { font-size: 12px; color: #CBD5E0; margin: 0 2px; }
-.fl-time-null  { font-size: 11px; font-weight: 700; color: #E53E3E; }
-
-/* detail table */
-.fl-detail-wrap { flex: 1; overflow: auto; }
-.fl-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+/* 상세 표 */
+.fl-detail-wrap { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: #c3c9d0 transparent; }
+.fl-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .fl-table th {
-  position: sticky; top: 0; z-index: 1;
-  background: var(--bg); padding: 9px 12px;
-  text-align: left; font-size: 11px; font-weight: 800; color: var(--muted);
-  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 1; height: 30px; padding: 0 10px; text-align: left;
+  background: #f5f7f9; border-bottom: 1px solid var(--line);
+  font-size: 12px; font-weight: 500; color: var(--faint); white-space: nowrap;
 }
-.fl-table td { padding: 9px 12px; border-bottom: 1px solid #F0F0F0; vertical-align: middle; }
-.fl-table tr:last-child td { border-bottom: none; }
-.fl-table tbody tr:hover td { background: #F7FAFC; }
-.fl-tag-name  { font-size: 11px; font-weight: 800; color: var(--primary); }
-.fl-alarm-msg { font-size: 12px; font-weight: 800; color: var(--text); }
-.fl-time-cell { font-size: 11px; color: var(--muted); white-space: nowrap; }
-.fl-no-clear  { font-size: 11px; font-weight: 700; color: #E53E3E; }
+.fl-table td { height: 40px; padding: 0 10px; border-bottom: 1px solid var(--line); color: var(--sub); white-space: nowrap; }
+.fl-table th + th, .fl-table td + td { border-left: 1px solid var(--line); }
+.fl-table tbody tr:hover td { background: #f7f8fa; }
+.fl-tag-name { font-weight: 600; color: var(--ink); }
+.fl-alarm-msg { color: var(--ink); }
+.fl-time-cell { color: var(--sub); }
+.fl-no-clear { font-weight: 600; color: var(--ink); }
 
-/* empty */
-.fl-empty {
-  flex: 1; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 8px;
-  color: var(--muted); padding: 40px 0;
-}
-.fl-empty-icon { font-size: 32px; opacity: .2; }
-.fl-empty-txt  { font-size: 12px; font-weight: 600; }
+.fl-empty { display: grid; place-items: center; height: 100%; min-height: 80px; font-size: 13px; color: var(--faint); }
+.fl-empty-txt { font-size: 13px; }
 
-/* mid divider */
-.fl-mid {
-  display: flex; flex-direction: column; align-items: center;
-  justify-content: center; gap: 6px; flex-shrink: 0; width: 32px; color: #CBD5E0;
-}
+.fl-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; width: 20px; color: #5a6572; }
 .fl-mid-arrow { font-size: 20px; line-height: 1; }
+
+@media (max-height: 820px) {
+  .fl-session { height: 34px; }
+  .fl-session > * { line-height: 34px; }
+  .fl-table td { height: 34px; }
+}
 </style>
 
 <body>
-<div class="page-wrap">
+<div class="page-wrap fl-page">
 
-  <div class="fl-header">
-    <div class="fl-title-wrap">
-      <div class="fl-title">F/PROOF LIST</div>
-      <div class="fl-sub">Fool Proof 세션별 F/PROOF 알람 이력</div>
-    </div>
-    <div class="fl-filter">
-      <input type="date" class="fl-date-input" id="fromDate">
-      <span class="fl-sep">~</span>
-      <input type="date" class="fl-date-input" id="toDate">
-      <button class="fl-btn" onclick="loadSessions()">조회</button>
-      <button class="fl-btn fl-btn-excel" id="excelBtn" onclick="exportExcel()">엑셀 출력</button>
-    </div>
+  <div class="tb-card">
+  <header class="fl-top">
+    <h2 class="fl-title">F/PROOF LIST</h2>
+  </header>
+  <div class="tb-sep"></div>
+
+  <div class="fl-filter">
+    <input type="date" class="fl-date-input" id="fromDate" aria-label="시작일">
+    <span class="fl-sep" aria-hidden="true">~</span>
+    <input type="date" class="fl-date-input" id="toDate" aria-label="종료일">
+    <button type="button" class="fl-btn" onclick="loadSessions()">조회</button>
+    <button type="button" class="fl-btn fl-btn-excel btn-xls" id="excelBtn" onclick="exportExcel()" title="엑셀 저장"><svg class="xls-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="m9.5 12 5 5"/><path d="m14.5 12-5 5"/></svg>XLS</button>
+  </div>
   </div>
 
   <div class="fl-panels">
 
     <!-- 좌측: 세션 목록 -->
-    <div class="fl-panel">
+    <section class="fl-panel fl-panel-sessions">
       <div class="fl-panel-hd">
         <span class="fl-panel-title">Fool Proof 세션</span>
         <span class="fl-badge badge-session" id="sessionBadge">0건</span>
       </div>
+      <div class="fl-thead"><span>설비</span><span>알람</span><span>시작</span><span>종료</span></div>
       <div class="fl-list" id="sessionList">
-        <div class="fl-empty">
-          <div class="fl-empty-icon">📅</div>
-          <div class="fl-empty-txt">날짜를 선택하고 조회하세요</div>
-        </div>
+        <div class="fl-empty"><div class="fl-empty-txt">날짜를 선택하고 조회하세요</div></div>
       </div>
-    </div>
-
-    <!-- 중앙 화살표 -->
-    <div class="fl-mid">
-      <div class="fl-mid-arrow">›</div>
-      <div class="fl-mid-arrow">›</div>
-    </div>
+    </section>
 
     <!-- 우측: 알람 상세 -->
-    <div class="fl-panel">
+    <section class="fl-panel fl-panel-detail">
       <div class="fl-panel-hd">
         <span class="fl-panel-title" id="detailTitle">알람 상세</span>
         <span class="fl-badge badge-alarm" id="alarmBadge">0건</span>
       </div>
       <div class="fl-detail-wrap" id="detailWrap">
-        <div class="fl-empty">
-          <div class="fl-empty-icon">🛡️</div>
-          <div class="fl-empty-txt">세션을 선택하세요</div>
-        </div>
+        <div class="fl-empty"><div class="fl-empty-txt">세션을 선택하세요</div></div>
       </div>
-    </div>
+    </section>
 
   </div>
 </div>
@@ -203,7 +180,7 @@ function loadSessions() {
       var el = document.getElementById('sessionList');
       document.getElementById('sessionBadge').textContent = (Array.isArray(list) ? list.length : 0) + '건';
       if (!Array.isArray(list) || !list.length) {
-        el.innerHTML = '<div class="fl-empty"><div class="fl-empty-icon">📅</div>' +
+        el.innerHTML = '<div class="fl-empty">' +
                        '<div class="fl-empty-txt">조회된 세션이 없습니다</div></div>';
         return;
       }
@@ -237,17 +214,10 @@ function buildSession(s, colorIdx) {
     : '<span class="fl-time-null">미종료</span>';
 
   div.innerHTML =
-    '<div class="fl-session-row1">' +
-      '<span class="fl-equip-badge">' + num + '호기</span>' +
-      '<span class="' + cntCls + '">알람 ' + cnt + '건</span>' +
-    '</div>' +
-    '<div class="fl-session-row2">' +
-      '<span class="fl-time-label">시작</span>' +
-      '<span class="fl-time-val">' + fmtDt(s.startTime) + '</span>' +
-      '<span class="fl-time-arrow">→</span>' +
-      '<span class="fl-time-label">종료</span>' +
-      endHtml +
-    '</div>';
+    '<span class="fl-equip">' + num + '호기</span>' +
+    '<span class="' + cntCls + '">' + cnt + '건</span>' +
+    '<span class="fl-time-val">' + fmtDt(s.startTime) + '</span>' +
+    endHtml;
 
   div.addEventListener('click', function() {
     document.querySelectorAll('.fl-session').forEach(function(e) { e.classList.remove('active'); });
@@ -276,12 +246,12 @@ function loadDetail(s) {
       document.getElementById('alarmBadge').textContent = cnt + '건';
       var activeEl = document.querySelector('.fl-session.active .fl-alarm-cnt');
       if (activeEl) {
-        activeEl.textContent = '알람 ' + cnt + '건';
+        activeEl.textContent = cnt + '건';
         activeEl.className = cnt > 0 ? 'fl-alarm-cnt' : 'fl-alarm-cnt zero';
       }
       var wrap = document.getElementById('detailWrap');
       if (!Array.isArray(list) || !list.length) {
-        wrap.innerHTML = '<div class="fl-empty"><div class="fl-empty-icon">✅</div>' +
+        wrap.innerHTML = '<div class="fl-empty">' +
                          '<div class="fl-empty-txt">해당 구간 F/PROOF 알람 없음</div></div>';
         return;
       }
@@ -312,6 +282,7 @@ function loadDetail(s) {
 }
 
 /* ─── 엑셀 출력 ─── */
+var XLS_LABEL = "<svg class=\"xls-ic\" viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z\"/><path d=\"M14 3v5h5\"/><path d=\"m9.5 12 5 5\"/><path d=\"m14.5 12-5 5\"/></svg>XLS";
 async function exportExcel() {
   var from = document.getElementById('fromDate').value;
   var to   = document.getElementById('toDate').value;
@@ -414,7 +385,7 @@ async function exportExcel() {
     alert('엑셀 생성 실패: ' + e.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = '엑셀 출력';
+    btn.innerHTML = XLS_LABEL;
   }
 }
 
@@ -422,7 +393,7 @@ function resetDetail() {
   document.getElementById('detailTitle').textContent = '알람 상세';
   document.getElementById('alarmBadge').textContent  = '0건';
   document.getElementById('detailWrap').innerHTML =
-    '<div class="fl-empty"><div class="fl-empty-icon">🛡️</div>' +
+    '<div class="fl-empty">' +
     '<div class="fl-empty-txt">세션을 선택하세요</div></div>';
 }
 

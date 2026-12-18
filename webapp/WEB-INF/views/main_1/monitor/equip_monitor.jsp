@@ -2,28 +2,54 @@
 <%@ include file="../common_style.jsp" %>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body,button,input,select,textarea{font-family:'Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif;}
+/* 글꼴은 전부 맑은 고딕 (IP · 수치의 고정폭 글꼴도 맑은 고딕으로) */
+body,body *{font-family:'Malgun Gothic','맑은 고딕',sans-serif !important;}
 
-.equip-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+/* 기본 5열 (13대 → 5 · 5 · 3), 화면이 좁아지면 열 수를 줄임 */
+.equip-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;}
+.page-header{flex-wrap:wrap;gap:8px;}
+/* 한 화면에 맞춤 — 페이지 스크롤 없이 카드가 남은 높이를 균등하게 나눠 가짐 */
+.page-wrap{display:flex;flex-direction:column;overflow:hidden;height:100vh;height:100dvh;}
+.page-header{flex:0 0 auto;margin-bottom:14px;}
+.equip-grid{flex:1 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr);}
+/* 글씨 · 여백은 화면 높이에 비례(clamp)해서 커지고 줄어듦 — 최소 11~12px 아래로는 내려가지 않음 */
+@media (max-height:760px){
+  .page-wrap{padding:12px 16px;}
+  .page-header{margin-bottom:8px;}
+  .eq-type{display:none;} /* 아주 낮은 화면에서만 타입 줄 · 이력 제목 생략 */
+  .eq-hist-lbl{display:none;}
+  .equip-grid .equip-card{padding:8px 12px;gap:4px;}
+  .equip-grid .eq-ip-block{padding:4px 10px;}
+  .equip-grid .eq-meter{padding:5px 8px;}
+}
+/* 폭이 아주 좁은 화면은 카드가 한 화면에 안 들어가므로 스크롤 허용 */
+@media (max-width:700px){
+  .page-wrap{overflow-y:auto;}
+  .equip-grid{flex:0 0 auto;grid-auto-rows:auto;}
+  .equip-card{gap:12px;}
+}
+@media (max-width:1280px){.equip-grid{grid-template-columns:repeat(4,minmax(0,1fr));}}
+@media (max-width:1000px){.equip-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media (max-width:700px){
+  .equip-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .eq-ip-addr{font-size:12px;}
+}
+@media (max-width:420px){
+  .equip-grid{grid-template-columns:1fr;}
+}
 
 /* 카드 */
 .equip-card{
-  background:var(--white);border:1px solid var(--border);border-radius:10px;
-  padding:13px 12px 11px;position:relative;overflow:hidden;
-  transition:box-shadow .2s,transform .15s;cursor:default;
+  background:var(--white);border:1px solid var(--border);border-left:3px solid var(--border);
+  padding:clamp(10px,2vh,20px) 16px clamp(10px,1.8vh,18px);position:relative;overflow:hidden;min-height:0;
+  display:flex;flex-direction:column;justify-content:space-between;gap:clamp(4px,.8vh,8px);
+  transition:box-shadow .2s;cursor:default;
   animation:fadeUp .4s ease both;
 }
-.equip-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.07);transform:translateY(-1px);}
+.equip-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.07);}
 
-/* 상단 컬러 스트라이프 */
-.equip-card::before{
-  content:'';position:absolute;top:0;left:0;right:0;height:3px;
-  border-radius:10px 10px 0 0;
-}
-.equip-card.status-ok::before    {background:#16a34a;}
-.equip-card.status-warn::before  {background:#d97706;}
-.equip-card.status-alarm::before {background:#dc2626;}
-.equip-card.status-off::before   {background:#d1d5db;}
+/* 테두리는 상태와 관계없이 회색 — 상태는 배지 · 수치 · 막대 색으로만 구분 */
+.equip-card.status-ok,.equip-card.status-warn,.equip-card.status-alarm,.equip-card.status-off{border-color:#c7cdd4;border-left-color:#c7cdd4;}
 
 /* 카드 진입 애니메이션 */
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
@@ -35,134 +61,90 @@ body,button,input,select,textarea{font-family:'Malgun Gothic','맑은 고딕','N
 .equip-card:nth-child(11){animation-delay:.33s}.equip-card:nth-child(12){animation-delay:.36s}
 .equip-card:nth-child(13){animation-delay:.39s}
 
-/* 상단 행: ID + 배지 */
-.eq-row1{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
-.eq-id{font-size:10px;color:#c0c8d8;font-family:monospace;letter-spacing:.8px;}
+/* 상단 행: 배지 (설비 ID는 표시하지 않음, 장비명으로 충분) */
+.eq-row1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px;}
 
-/* 상태 배지 */
+/* 상태 배지 — 글자색 + 옅은 테두리(바탕색 없음) */
 .eq-badge{
-  display:inline-flex;align-items:center;gap:3px;flex-shrink:0;
-  padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;border:1px solid;letter-spacing:.3px;
+  display:inline-flex;align-items:center;flex-shrink:0;
+  padding:3px 8px;font-size:11px;font-weight:700;border:1px solid #c7cdd4;letter-spacing:.3px;
 }
-.eq-badge-ok    {background:#f0fdf4;color:#15803d;border-color:#bbf7d0;}
-.eq-badge-warn  {background:#fffbeb;color:#b45309;border-color:#fde68a;}
-.eq-badge-alarm {background:#fef2f2;color:#b91c1c;border-color:#fecaca;}
-.eq-badge-off   {background:#f9fafb;color:#9ca3af;border-color:#e5e7eb;}
-
-/* 배지 점 */
-.bdot{width:4px;height:4px;border-radius:50%;flex-shrink:0;}
-.bdot-ok    {background:#16a34a;animation:pulse-ok    1.5s ease-in-out infinite;}
-.bdot-alarm {background:#dc2626;animation:pulse-alarm  .9s ease-in-out infinite;}
-.bdot-warn  {background:#d97706;animation:pulse-warn  1.2s ease-in-out infinite;}
-.bdot-off   {background:#d1d5db;}
-@keyframes pulse-ok   {0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(22,163,74,.5)} 50%{opacity:.5;box-shadow:0 0 0 3px rgba(22,163,74,0)}}
-@keyframes pulse-alarm{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(220,38,38,.6)} 50%{opacity:.3;box-shadow:0 0 0 4px rgba(220,38,38,0)}}
-@keyframes pulse-warn {0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(217,119,6,.5)} 50%{opacity:.4;box-shadow:0 0 0 3px rgba(217,119,6,0)}}
+.eq-badge-ok    {color:#1d2733;}
+.eq-badge-ok::before{content:'';width:7px;height:7px;margin-right:6px;background:#22c55e;}
+.eq-badge-warn  {color:#b45309;}
+.eq-badge-alarm {color:#b91c1c;}
+.eq-badge-off   {color:#9ca3af;}
 
 /* 장비명 + 타입 */
-.eq-name{font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;}
-.eq-type{font-size:10px;color:#374151;font-weight:500;margin-bottom:9px;letter-spacing:.3px;}
+.eq-name{font-size:clamp(13px,1.7vh,16px);font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;}
+.eq-type{font-size:clamp(11px,1.25vh,12px);color:#374151;font-weight:500;margin-top:2px;letter-spacing:.3px;}
 
 /* IP 블록 */
 .eq-ip-block{
   display:flex;align-items:center;gap:5px;
-  background:var(--bg);border-radius:6px;padding:7px 10px;
-  margin-bottom:9px;border:1px solid var(--border);
+  background:var(--bg);padding:clamp(6px,1.1vh,11px) 12px;
+  border:1px solid var(--border);
 }
-.eq-ip-addr{font-size:13px;font-weight:700;color:var(--text);font-family:'Consolas','Courier New',monospace;letter-spacing:.3px;}
-.eq-ip-port{font-size:11px;color:#374151;font-family:monospace;font-weight:600;}
-
+.eq-ip-addr{font-size:clamp(12px,1.5vh,14px);font-weight:700;color:var(--text);font-family:'Consolas','Courier New',monospace;letter-spacing:.3px;}
+.eq-ip-port{font-size:clamp(11px,1.25vh,12px);color:#374151;font-family:monospace;font-weight:600;}
 /* 미터 2칸 */
-.eq-meters{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px;}
-.eq-meter{background:var(--bg);border-radius:6px;padding:7px 8px;border:1px solid var(--border);}
-.eq-meter-val{font-size:14px;font-weight:700;font-family:monospace;line-height:1;}
-.eq-meter-lbl{font-size:9px;color:#374151;font-weight:600;margin-top:2px;letter-spacing:.3px;text-transform:uppercase;}
-.eq-meter-bar{height:3px;background:var(--border);border-radius:2px;margin-top:5px;overflow:hidden;}
-.eq-meter-fill{height:100%;border-radius:2px;transition:width 1s ease;}
+.eq-meters{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.eq-meter{background:var(--bg);padding:clamp(6px,1.1vh,11px) 10px;border:1px solid var(--border);}
+.eq-meter-val{font-size:clamp(12px,1.45vh,14px);font-weight:700;font-family:monospace;line-height:1;}
+.eq-meter-lbl{font-size:11px;color:#374151;font-weight:600;margin-top:clamp(2px,.4vh,4px);letter-spacing:.3px;text-transform:uppercase;}
+.eq-meter-bar{height:4px;background:var(--border);margin-top:clamp(4px,.7vh,7px);overflow:hidden;}
+.eq-meter-fill{height:100%;transition:width 1s ease;}
 
 /* 폴링 히스토리 */
-.eq-hist-lbl{font-size:9px;color:#374151;font-weight:600;letter-spacing:.3px;text-transform:uppercase;margin-bottom:4px;}
+.eq-hist-lbl{font-size:11px;color:#374151;font-weight:600;letter-spacing:.3px;text-transform:uppercase;margin-bottom:clamp(3px,.6vh,6px);}
 .eq-hist{display:flex;gap:2px;}
-.eq-hb{flex:1;height:6px;border-radius:1px;}
+.eq-hb{flex:1;height:clamp(7px,1vh,10px);}
+/* 폴링이 돌고 있다는 표시 — 가장 최근 칸만 아주 천천히 옅어졌다 돌아온다 */
+.eq-hb:last-child{animation:histlast 3s ease-in-out infinite;}
+@keyframes histlast{0%,100%{opacity:1}50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.eq-hb:last-child{animation:none}}
 
 /* 오류 메시지 */
 .eq-err{
-  font-size:10px;color:#b91c1c;
-  background:rgba(220,38,38,.06);border-radius:5px;
-  padding:5px 8px;margin-bottom:7px;
-  border-left:2px solid rgba(220,38,38,.3);
+  flex:1;min-width:0;margin-left:10px;text-align:right;
+  font-weight:600;color:#b91c1c;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 
 /* 카드 푸터 */
 .eq-foot{
   display:flex;align-items:center;justify-content:space-between;
-  padding-top:8px;border-top:1px solid var(--border);
-  font-size:10px;color:#374151;
+  padding-top:clamp(6px,1.1vh,11px);border-top:1px solid var(--border);
+  font-size:11px;color:#374151;
 }
 
-/* 요약 칩 */
-.summary-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;}
-.summary-chip{
-  display:flex;align-items:center;gap:10px;padding:10px 14px;
-  background:var(--white);border:1px solid var(--border);border-radius:10px;
-  transition:transform .2s,box-shadow .2s;cursor:default;
+/* 상태 바 — LIVE + 최종 갱신을 한 덩어리로 묶어 우측 영역 정리 */
+.status-bar{
+  display:flex;align-items:center;gap:10px;
+  padding:6px 12px;background:var(--white);border:1px solid var(--border);
 }
-.summary-chip:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.06);}
-.chip-icon{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;}
-.chip-num{font-size:20px;font-weight:800;line-height:1;}
-.chip-lbl{font-size:11px;color:#374151;font-weight:500;margin-top:2px;}
-
-/* LIVE 배지 */
-.live-badge{
-  display:inline-flex;align-items:center;gap:5px;
-  padding:4px 10px;background:var(--white);border:1px solid var(--border);border-radius:6px;
-}
-.live-dot{width:6px;height:6px;border-radius:50%;background:#16a34a;animation:livepulse 1.5s ease-in-out infinite;}
+.status-bar-sep{width:1px;align-self:stretch;background:var(--border);}
+.live-badge{display:inline-flex;align-items:center;gap:6px;}
+.live-dot{width:6px;height:6px;background:#16a34a;animation:livepulse 1.5s ease-in-out infinite;}
 @keyframes livepulse{0%,100%{opacity:1}50%{opacity:.3}}
-.live-text{font-size:10px;color:#374151;font-weight:600;letter-spacing:.5px;}
-
-/* 새로고침 버튼 스핀 */
-.spin-icon{display:inline-block;}
-.btn-spinning .spin-icon{animation:spin360 .7s linear;}
-@keyframes spin360{to{transform:rotate(360deg);}}
+.live-text{font-size:10px;color:var(--text);font-weight:700;letter-spacing:.6px;}
+.update-text{font-size:11px;color:var(--muted);}
 
 .err-card{grid-column:1/-1;text-align:center;padding:60px;color:#374151;font-size:13px;}
 </style>
 <body>
 <div class="page-wrap">
   <div class="page-header">
-    <div>
-      <div class="page-title">통신 모니터링</div>
-      <div class="page-sub" id="subTitle">PLC 목록 로딩 중…</div>
-    </div>
+    <div class="page-title">통신 모니터링</div>
     <div style="display:flex;gap:8px;align-items:center">
-      <div class="live-badge">
-        <div class="live-dot"></div>
-        <span class="live-text">LIVE</span>
+      <div class="status-bar">
+        <div class="live-badge">
+          <div class="live-dot"></div>
+          <span class="live-text">LIVE</span>
+        </div>
+        <div class="status-bar-sep"></div>
+        <span class="update-text" id="lastUpdate"></span>
       </div>
-      <span style="font-size:11px;color:#374151" id="lastUpdate"></span>
-      <button class="btn-primary" id="refreshBtn" onclick="doRefresh()">
-        <span class="spin-icon">↺</span> 새로고침
-      </button>
-    </div>
-  </div>
-
-  <div class="summary-bar">
-    <div class="summary-chip">
-      <div class="chip-icon" style="background:#f0fdf4">✅</div>
-      <div><div class="chip-num" style="color:#16a34a" id="cntOk">0</div><div class="chip-lbl">정상</div></div>
-    </div>
-    <div class="summary-chip">
-      <div class="chip-icon" style="background:#fffbeb">⚠️</div>
-      <div><div class="chip-num" style="color:#d97706" id="cntWarn">0</div><div class="chip-lbl">경고</div></div>
-    </div>
-    <div class="summary-chip">
-      <div class="chip-icon" style="background:#fef2f2">🚨</div>
-      <div><div class="chip-num" style="color:#dc2626" id="cntAlarm">0</div><div class="chip-lbl">오류</div></div>
-    </div>
-    <div class="summary-chip">
-      <div class="chip-icon" style="background:#f9fafb">💤</div>
-      <div><div class="chip-num" style="color:#9ca3af" id="cntOff">0</div><div class="chip-lbl">오프라인</div></div>
     </div>
   </div>
 
@@ -179,12 +161,11 @@ var uptimeBuf = {};
 var rttBuf    = {};
 
 var STATUS_LABEL = { ok:'정상', warn:'경고', alarm:'오류', off:'오프라인' };
-var STATUS_COLOR = { ok:'#16a34a', warn:'#d97706', alarm:'#dc2626', off:'#d1d5db' };
-var TYPE_ICON    = { LS:'🔵', MITSUBISHI:'🔴', MODBUS_TCP:'🟠', MODBUSTCP:'🟠', LSELECTRIC:'🔵' };
+/* 정상(ok)은 초록 포인트, 문제가 있는 설비는 주황 · 빨강 */
+var STATUS_COLOR = { ok:'#16a34a', warn:'#d97706', alarm:'#dc2626', off:'#9ca3af' };
 
-function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function fmtTime(d){ return [d.getHours(),d.getMinutes(),d.getSeconds()].map(function(n){return String(n).padStart(2,'0');}).join(':'); }
-function iconFor(t){ return TYPE_ICON[(t||'').toUpperCase().replace(/[\s\-]/g,'_')] || '⚙️'; }
 
 function fetchList(){
   return fetch(base+'/plc/dblist')
@@ -238,25 +219,20 @@ function pollAll(){
 function renderGrid(){
   if(!plcList.length){
     document.getElementById('equipGrid').innerHTML='<div class="err-card">등록된 PLC가 없습니다.</div>';
-    updateSummary({ok:0,warn:0,alarm:0,off:0});
-    document.getElementById('subTitle').textContent='PLC 0대 등록됨';
     return;
   }
 
-  var cnt={ok:0,warn:0,alarm:0,off:0}, html='';
+  var html='';
 
   plcList.forEach(function(plc){
     var id    = plc.plcId || plc.plc_id || plc.id;
     var label = plc.label || id;
     var ip    = plc.ip   || '–';
     var port  = plc.port || 502;
-    var ptype = (plc.plcType || '').toUpperCase().replace(/[\s\-]/g,'_');
-    var icon  = iconFor(ptype);
     var ptypeDisplay = (plc.plcType||'').replace(/_/g,' ');
 
     var st = plcState[id] || {status:'off',error:'폴링 대기',rtt:null};
-    var s  = (st.status in cnt) ? st.status : 'off';
-    cnt[s]++;
+    var s  = (st.status in STATUS_LABEL) ? st.status : 'off';
 
     var color = STATUS_COLOR[s];
 
@@ -264,14 +240,17 @@ function renderGrid(){
     var uptime = ubuf.length ? ubuf.reduce(function(a,b){return a+b;},0)/ubuf.length*100 : 0;
 
     var rtt      = st.rtt;
-    var rttColor = !rtt ? '#9ca3af' : rtt<50 ? '#16a34a' : rtt<200 ? '#d97706' : '#dc2626';
+    var rttColor = !rtt ? '#9ca3af' : rtt<100 ? '#16a34a' : rtt<300 ? '#d97706' : '#dc2626';
+    var INK = '#1d2733'; 
+    var rttText  = INK; /* 응답시간 · 가용률 글씨는 상태와 관계없이 검정 — 상태는 막대 색으로 */
+    var upText   = INK;
     var rttPct   = !rtt ? 0 : Math.min(rtt/300*100,100).toFixed(1);
     var rttLabel = rtt!=null ? rtt+'ms' : '–';
 
     var histHtml='';
     if(ubuf.length){
       ubuf.forEach(function(v){
-        histHtml+='<div class="eq-hb" style="background:'+(v ? color+'55' : '#e5e7eb')+'" title="'+(v?'성공':'실패')+'"></div>';
+        histHtml+='<div class="eq-hb" style="background:'+(v ? '#4ade80' : '#f87171')+'" title="'+(v?'성공':'실패')+'"></div>';
       });
     } else {
       histHtml='<span style="font-size:9px;color:#374151">대기 중…</span>';
@@ -283,67 +262,52 @@ function renderGrid(){
     html +=
       '<div class="equip-card status-'+s+'">'
 
-      /* ID + 배지 */
-      +'<div class="eq-row1">'
-      +'<span class="eq-id">'+esc(id)+'</span>'
-      +'<span class="eq-badge eq-badge-'+s+'">'
-      +'<span class="bdot bdot-'+s+'"></span>'+STATUS_LABEL[s]
-      +'</span></div>'
+      /* 배지 */
+      +'<div class="eq-top"><div class="eq-row1">'
+      +'<div class="eq-name" title="'+esc(label)+'">'+esc(label)+'</div>'
+      +'<span class="eq-badge eq-badge-'+s+'">'+STATUS_LABEL[s]+'</span></div>'
 
       /* 장비명 */
-      +'<div class="eq-name" title="'+esc(label)+'">'+icon+' '+esc(label)+'</div>'
-      +'<div class="eq-type">'+esc(ptypeDisplay)+'</div>'
+      +'<div class="eq-type">'+esc(ptypeDisplay)+'</div></div>'
 
       /* IP */
       +'<div class="eq-ip-block">'
       +'<span class="eq-ip-addr">'+esc(ip)+'</span>'
-      +'<span class="eq-ip-port">:'+esc(String(port))+'</span>'
-      +'</div>'
+      +'<span class="eq-ip-port">:'+esc(String(port))+'</span>'      +'</div>'
 
       /* RTT + 가용률 미터 */
       +'<div class="eq-meters">'
       +'<div class="eq-meter">'
-      +'<div class="eq-meter-val" style="color:'+rttColor+'">'+rttLabel+'</div>'
+      +'<div class="eq-meter-val" style="color:'+rttText+'">'+rttLabel+'</div>'
       +'<div class="eq-meter-lbl">응답시간</div>'
       +'<div class="eq-meter-bar"><div class="eq-meter-fill" style="width:'+rttPct+'%;background:'+rttColor+'"></div></div>'
       +'</div>'
       +'<div class="eq-meter">'
-      +'<div class="eq-meter-val" style="color:'+color+'">'+(ubuf.length ? uptime.toFixed(1)+'%' : '–')+'</div>'
+      +'<div class="eq-meter-val" style="color:'+upText+'">'+(ubuf.length ? uptime.toFixed(1)+'%' : '–')+'</div>'
       +'<div class="eq-meter-lbl">가용률</div>'
       +'<div class="eq-meter-bar"><div class="eq-meter-fill" style="width:'+(ubuf.length?uptime:0)+'%;background:'+color+'"></div></div>'
       +'</div></div>'
 
       /* 히스토리 */
-      +'<div class="eq-hist-lbl">폴링 이력 (최근 '+ubuf.length+'회)</div>'
+      +'<div class="eq-hist-grp"><div class="eq-hist-lbl">폴링 이력 (최근 '+ubuf.length+'회)</div>'
       +'<div class="eq-hist">'+histHtml+'</div>'
 
       /* 오류 */
-      +(errStr ? '<div class="eq-err" style="margin-top:7px">'+errStr+'</div>' : '')
+      +'</div>'
 
       /* 푸터 */
-      +'<div class="eq-foot" style="margin-top:8px">'
-      +'<span>마지막 성공 '+lastStr+'</span>'
+      +'<div class="eq-foot">'
+      +'<span style="white-space:nowrap">마지막 성공 '+lastStr+'</span>'
+      +(errStr ? '<span class="eq-err" title="'+errStr+'">'+errStr+'</span>' : '')
       +'</div></div>';
   });
 
   document.getElementById('equipGrid').innerHTML = html;
-  updateSummary(cnt);
-  document.getElementById('subTitle').textContent = '등록된 PLC '+plcList.length+'대 실시간 현황';
-  document.getElementById('lastUpdate').textContent = '최종 갱신: '+fmtTime(new Date());
-}
-
-function updateSummary(cnt){
-  document.getElementById('cntOk').textContent    = cnt.ok;
-  document.getElementById('cntWarn').textContent  = cnt.warn;
-  document.getElementById('cntAlarm').textContent = cnt.alarm;
-  document.getElementById('cntOff').textContent   = cnt.off;
+  document.getElementById('lastUpdate').textContent = '최종 갱신 '+fmtTime(new Date());
 }
 
 var refreshTimer = null;
 function doRefresh(){
-  var btn = document.getElementById('refreshBtn');
-  btn.classList.add('btn-spinning');
-  setTimeout(function(){ btn.classList.remove('btn-spinning'); }, 700);
   clearTimeout(refreshTimer);
   pollAll().then(function(){ refreshTimer = setTimeout(doRefresh, 60000); });
 }

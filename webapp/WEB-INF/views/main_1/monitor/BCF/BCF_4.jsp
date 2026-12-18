@@ -354,6 +354,244 @@
   0%, 100% { opacity: 1;    filter: brightness(1);   }
   50%       { opacity: 0.25; filter: brightness(1.5); }
 }
+
+/* ══ 우측 패널 — 단정한 플랫 스타일 (잉크/회색, 상태는 작은 표시선만) ══ */
+body .bcf-temp-panel,
+body .bcf6-temp-panel,
+body .bcf7-temp-panel,
+body .bcf11-temp-panel,
+body .bcf-alarm-panel,
+body .bcf6-alarm-panel,
+body .bcf7-alarm-panel,
+body .bcf11-alarm-panel,
+body .bcf-auto-panel,
+body .bcf6-auto-panel,
+body .bcf7-auto-panel,
+body .bcf11-auto-panel,
+body .bcf-zone-panel,
+body .bcf6-zone-panel,
+body .bcf7-zone-panel,
+body .bcf11-zone-panel {
+  background: #fff; border: 1px solid #c7cdd4; border-radius: 2px; box-shadow: none;
+}
+/* 패널 제목 */
+body .tp-title, body .alarm-title, body .auto-title,
+body .bcf6-auto-title, body .bcf7-auto-title, body .bcf11-auto-title,
+body .bcf6-panel-title, body .bcf7-panel-title, body .bcf11-panel-title {
+  background: #e9edf1; color: #1d2733; border-bottom: 1px solid #b3bcc6;
+  font-size: 12px; font-weight: 700; letter-spacing: 0; text-align: left; padding: 4px 10px;
+}
+/* 온도 및 CP — 격자형(BCF 1~5,10,12) */
+body .tp-grid { border-top: none; }
+body .tp-corner, body .tp-ch-cell, body .tp-row-label { background: #f5f7f9; border-color: #d9dee3; color: #4d5966; }
+body .tp-ch-cell { color: #1d2733; }
+body .tp-row-label { font-size: 11px; font-weight: 600; }
+body .tp-lbl, body .tp-lbl.red, body .tp-lbl.green, body .tp-lbl.blue {
+  background: none; border: none; padding: 0; color: #1d2733; font-size: 11px; font-weight: 600;
+}
+body .tp-unit { color: #5a6572; font-weight: 400; }
+body .tp-dc, body .tp-dc.tp-last-row { background: #fff; border-color: #d9dee3; }
+body .tp-val, body .tp-val.blue {
+  background: #fff; border: 1px solid #d9dee3; border-radius: 2px; color: #1d2733;
+  font-weight: 700; font-variant-numeric: tabular-nums;
+}
+body .tp-val.empty { background: #f5f7f9; color: #aab2bb; }
+body .tp-last-row .tp-val { color: #4d5966; font-weight: 600; }
+/* 온도 및 CP — 목록형(BCF 6~9, 11) */
+body .bcf6-tp-list, body .bcf7-tp-list { background: #fff; border-top: none; }
+body .bcf6-tp-item, body .bcf7-tp-item { background: #fff; border: 1px solid #eceef1; border-radius: 2px; }
+body .bcf11-tp-row { background: #fff; border-top: none; }
+body .bcf6-tpi-lbl, body .bcf6-tpi-lbl.blue, body .bcf7-tpi-lbl, body .bcf7-tpi-lbl.blue,
+body .bcf11-tp-lbl, body .bcf11-tp-lbl.blue { color: #1d2733; font-weight: 600; }
+body .bcf6-tpi-val, body .bcf6-tpi-val.blue, body .bcf7-tpi-val, body .bcf7-tpi-val.blue,
+body .bcf11-tp-val, body .bcf11-tp-val.blue {
+  background: #fff; border: 1px solid #d9dee3; border-radius: 2px; color: #1d2733; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+body .bcf6-tpi-unit, body .bcf7-tpi-unit, body .bcf11-tp-unit { color: #5a6572; font-weight: 400; }
+body .bcf11-tp-sep { background: #d9dee3; }
+/* 현재 경보 */
+body .alarm-body, body .bcf7-alarm-body, body .bcf11-alarm-body, body .bcf6-alarm-body { background: #fff; border-top: none; }
+body .alarm-body .tabulator, body .alarm-body .tabulator-tableHolder,
+body .bcf7-alarm-body .tabulator-tableHolder, body .bcf11-alarm-body .tabulator-tableHolder { background: #fff; border: none; }
+body .alarm-body .tabulator-row, body .alarm-body .tabulator-row.tabulator-row-even,
+body .bcf7-alarm-body .tabulator-row, body .bcf7-alarm-body .tabulator-row.tabulator-row-even,
+body .bcf11-alarm-body .tabulator-row, body .bcf11-alarm-body .tabulator-row.tabulator-row-even { background: #fff; border-bottom: 1px solid #eceef1; }
+body .alarm-body .tabulator-row:hover, body .bcf7-alarm-body .tabulator-row:hover, body .bcf11-alarm-body .tabulator-row:hover { background: #f5f7f9 !important; }
+body .alarm-body .tabulator-cell, body .bcf7-alarm-body .tabulator-cell, body .bcf11-alarm-body .tabulator-cell { color: #1d2733; font-weight: 600; }
+body .alarm-body .tabulator-placeholder span, body .bcf7-alarm-body .tabulator-placeholder span, body .bcf11-alarm-body .tabulator-placeholder span { background: #fff; color: #5a6572; font-weight: 400; }
+body .alarm-dot { background: #b91c1c; width: 8px; height: 8px; }
+body .alarm-time-val { color: #4d5966; font-weight: 500; }
+/* 자동운전 준비조건 — 흰 바탕 + 왼쪽 상태 표시선 */
+body .bcf-auto-item,
+body .bcf6-auto-item,
+body .bcf7-auto-item,
+body .bcf11-auto-item {
+  background: #fff; color: #1d2733; border: 1px solid #c7cdd4; border-radius: 2px;
+  font-weight: 600; letter-spacing: 0; text-shadow: none; box-shadow: inset 3px 0 0 #aab2bb;
+}
+body .auto-item.state-red,   body .bcf6-auto-item.state-red,   body .bcf7-auto-item.state-red,   body .bcf11-auto-item.state-red   { background: #fff; color: #1d2733; border-color: #c7cdd4; box-shadow: inset 3px 0 0 #d14343; }
+body .auto-item.state-green, body .bcf6-auto-item.state-green, body .bcf7-auto-item.state-green, body .bcf11-auto-item.state-green { background: #fff; color: #1d2733; border-color: #c7cdd4; box-shadow: inset 3px 0 0 #2e9e5b; }
+body .auto-item.state-gray,  body .bcf6-auto-item.state-gray,  body .bcf7-auto-item.state-gray,  body .bcf11-auto-item.state-gray  { background: #fff; color: #5a6572; border-color: #c7cdd4; box-shadow: inset 3px 0 0 #aab2bb; }
+body .auto-item.state-yellow, body .bcf6-auto-item.state-yellow, body .bcf7-auto-item.state-yellow, body .bcf11-auto-item.state-yellow { background: #fff; color: #1d2733; border-color: #c7cdd4; box-shadow: inset 3px 0 0 #d9a400; }
+/* 존별 구간 표 */
+body .bcf-zone-table th, body .bcf-zone-table td,
+body .bcf6-zone-table th, body .bcf6-zone-table td,
+body .bcf7-zone-table th, body .bcf7-zone-table td,
+body .bcf11-zone-table th, body .bcf11-zone-table td { border-color: #d9dee3; }
+body .bcf-zone-table thead tr:first-child th,
+body .bcf6-zone-table thead tr th, body .bcf7-zone-table thead tr th, body .bcf11-zone-table thead tr th,
+body .bcf7-zone-table thead tr th.th-red, body .bcf7-zone-table thead tr th.th-yellow,
+body .bcf11-zone-table thead tr th.th-red, body .bcf11-zone-table thead tr th.th-yellow,
+body .bcf6-zone-table thead tr th.th-empty, body .bcf7-zone-table thead tr th.th-empty, body .bcf11-zone-table thead tr th.th-empty {
+  background: #e9edf1; color: #1d2733; font-weight: 700; letter-spacing: 0; border-color: #d9dee3;
+}
+body .bcf-zone-table thead tr:nth-child(2) th { background: #f5f7f9; color: #4d5966; font-weight: 600; }
+body .bcf-zone-table thead tr:first-child th.roneng { background: #e9edf1; color: #1d2733; }
+body .bcf-zone-table tbody tr td.row-label, body .bcf6-zone-table tbody tr td.row-label,
+body .bcf7-zone-table tbody tr td.row-label, body .bcf11-zone-table tbody tr td.row-label { background: #f5f7f9; color: #4d5966; font-weight: 600; }
+/* 값 박스 — 모두 흰 바탕. 현재값(PV)은 굵게, 설정값(SP)은 보통 */
+body .zbox, body .zbox6, body .zbox7, body .zbox12,
+body .zbox6.dt {
+  background: #fff; border: 1px solid #d9dee3; border-radius: 2px; color: #1d2733; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+body .zbox.yellow, body .zbox6.yellow, body .zbox7.yellow, body .zbox12.yellow,
+body .zbox.cyan, body .zbox6.cyan, body .zbox7.cyan, body .zbox12.cyan { background: #fff; border-color: #d9dee3; color: #4d5966; font-weight: 500; }
+body .zbox.empty, body .zbox6.empty, body .zbox7.empty, body .zbox12.empty { background: #f5f7f9; color: #aab2bb; font-weight: 400; }
+body .zbox12.gas.c3h8, body .zbox12.gas.c3h8-sp, body .zbox12.gas.nh3, body .zbox12.gas.nh3-sp, body .zbox12.gas.air, body .zbox12.gas.air-sp { background: #fff; border-color: #d9dee3; color: #1d2733; }
+
+/* 자동운전 준비조건 — 왼쪽 띠 없이 연한 배경, 모서리 각지게 */
+body .auto-item,
+body .bcf6-auto-item,
+body .bcf7-auto-item,
+body .bcf11-auto-item { border-radius: 0; box-shadow: none; background: #f1f3f5; border: 1px solid #d9dee3; color: #1d2733; }
+body .auto-item.state-red,
+body .bcf6-auto-item.state-red,
+body .bcf7-auto-item.state-red,
+body .bcf11-auto-item.state-red { background: #fbeaea; border-color: #ecc9c9; color: #1d2733; box-shadow: none; }
+body .auto-item.state-green,
+body .bcf6-auto-item.state-green,
+body .bcf7-auto-item.state-green,
+body .bcf11-auto-item.state-green { background: #e6f4ec; border-color: #c4e2d0; color: #1d2733; box-shadow: none; }
+body .auto-item.state-gray,
+body .bcf6-auto-item.state-gray,
+body .bcf7-auto-item.state-gray,
+body .bcf11-auto-item.state-gray { background: #f1f3f5; border-color: #d9dee3; color: #5a6572; box-shadow: none; }
+body .auto-item.state-yellow,
+body .bcf6-auto-item.state-yellow,
+body .bcf7-auto-item.state-yellow,
+body .bcf11-auto-item.state-yellow { background: #fdf4d9; border-color: #ecdca4; color: #1d2733; box-shadow: none; }
+
+/* 자동운전 준비조건 — 배경색 없이 왼쪽 굵은 띠로만 상태 표시 (초록/빨강), 빨강 띠는 천천히 꺼졌다 켜짐 */
+body .auto-item,
+body .bcf6-auto-item,
+body .bcf7-auto-item,
+body .bcf11-auto-item {
+  position: relative; overflow: hidden; border-radius: 0; box-shadow: none; animation: none;
+  background: #fff; border: 1px solid #d9dee3; color: #1d2733; padding-left: 9px;
+}
+body .auto-item.state-red,
+body .bcf6-auto-item.state-red,
+body .bcf7-auto-item.state-red,
+body .bcf11-auto-item.state-red,
+body .auto-item.state-green,
+body .bcf6-auto-item.state-green,
+body .bcf7-auto-item.state-green,
+body .bcf11-auto-item.state-green,
+body .auto-item.state-yellow,
+body .bcf6-auto-item.state-yellow,
+body .bcf7-auto-item.state-yellow,
+body .bcf11-auto-item.state-yellow { background: #fff; border-color: #d9dee3; color: #1d2733; animation: none; }
+body .auto-item.state-gray,
+body .bcf6-auto-item.state-gray,
+body .bcf7-auto-item.state-gray,
+body .bcf11-auto-item.state-gray { background: #fff; border-color: #d9dee3; color: #5a6572; animation: none; }
+body .auto-item::before,
+body .bcf6-auto-item::before,
+body .bcf7-auto-item::before,
+body .bcf11-auto-item::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: #aab2bb;
+}
+body .auto-item.state-green::before,
+body .bcf6-auto-item.state-green::before,
+body .bcf7-auto-item.state-green::before,
+body .bcf11-auto-item.state-green::before { background: #2e9e5b; }
+body .auto-item.state-red::before,
+body .bcf6-auto-item.state-red::before,
+body .bcf7-auto-item.state-red::before,
+body .bcf11-auto-item.state-red::before { background: #d14343; animation: autoBarSlow 3.6s ease-in-out infinite; }
+body .auto-item.state-yellow::before,
+body .bcf6-auto-item.state-yellow::before,
+body .bcf7-auto-item.state-yellow::before,
+body .bcf11-auto-item.state-yellow::before { background: #d9a400; }
+body .auto-item.state-gray::before,
+body .bcf6-auto-item.state-gray::before,
+body .bcf7-auto-item.state-gray::before,
+body .bcf11-auto-item.state-gray::before { background: #aab2bb; }
+@keyframes autoBarSlow {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: .12; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body .auto-item.state-red::before,
+  body .bcf6-auto-item.state-red::before,
+  body .bcf7-auto-item.state-red::before,
+  body .bcf11-auto-item.state-red::before { animation: none; }
+}
+/* 설비 상세 공통 — 글씨 크기 정리 (최소 11~12px, 현재 경보는 작게) */
+body [class*="auto-item"] { font-size: 12px; }
+body [class*="row-label"] { font-size: 12px; }
+body [class*="zbox"] { font-size: 12px; }
+body [class*="tpi-lbl"], body [class*="tp-lbl"] { font-size: 12px; }
+body [class*="tpi-val"], body [class*="tp-val"] { font-size: 13px; }
+body [class*="tpi-unit"], body [class*="tp-unit"] { font-size: 11px; }
+body [class*="alarm-body"] .tabulator-cell { font-size: 13px; line-height: 1.3; padding-top: 4px; padding-bottom: 4px; }
+body [class*="alarm-body"] .tabulator-row,
+body [class*="alarm-body"] .tabulator-row.tabulator-row-even { min-height: 34px; }
+body [class*="alarm-body"] .tabulator-col .tabulator-col-title { font-size: 12px; }
+body [class*="alarm-body"] .alarm-time-val { font-size: 12px; }
+body [class*="alarm-body"] .tabulator-placeholder span,
+body [class*="alarm-body"] .tabulator-placeholder .tabulator-placeholder-contents { font-size: 13px; }
+/* 설비 상세 추가 정리 */
+body [class*="alarm-body"] .tabulator-placeholder span { font-size: 13px !important; font-weight: 600; }
+/* 하단 온도 입력칸 · tp-val 정리 */
+body .tp-val { line-height: 20px; }
+
+/* ══ 설비 상세 — 글씨 넘침 정리 · 화면 스크롤 없음 ══
+   글씨는 칸에 맞게 알아서 줄이고(최소 9px), 그래도 긴 라벨은 최대 3줄까지 줄바꿈.
+   온도 및 CP는 두 줄(위: 라벨 / 아래: 값 · 단위)로 표시. */
+body [class*="auto-item"] { white-space: normal; line-height: 1.15; word-break: keep-all; overflow-wrap: anywhere; text-overflow: clip; }
+body td.row-label { white-space: normal; line-height: 1.15; word-break: keep-all; }
+body .tp-group { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 3px; row-gap: 2px; align-items: center; }
+body .tp-group > .tp-lbl { grid-column: 1 / -1; justify-self: start; }
+body .tp-group > .tp-val { min-width: 0; }
+
+/* ══ 설비 상세 v2 — 번호 막대 · 표 머리글 · 빈 값 · 경보 문구 ══ */
+body .bcf-nav { display:flex; gap:4px; padding:5px; margin-bottom:10px; background:#fff; border:1px solid #c7cdd4; border-radius:2px;
+  box-shadow:0 1px 2px rgba(20,28,38,.06), 0 2px 6px rgba(20,28,38,.04); }
+body .bcf-tab { flex-direction:row; justify-content:center; align-items:center; gap:6px; height:34px; padding:0 4px; min-width:58px;
+  border:1px solid transparent; border-radius:2px; color:#4d5966; background:none; box-shadow:none; }
+body .bcf-tab .tab-lbl { order:1; font-size:12px; font-weight:500; letter-spacing:0; }
+body .bcf-tab .tab-num { order:2; font-size:16px; font-weight:700; }
+body .bcf-tab:hover { background:#f5f7f9; color:#1d2733; border-color:#d9dee3; }
+body .bcf-tab.active, body .bcf-tab.active:hover { background:#343b45; color:#fff; border-color:#343b45; box-shadow:none; }
+body .bcf-tab:focus-visible { outline:2px solid #1d2733; outline-offset:1px; }
+
+/* 12호기 표 — 다른 호기와 같은 회색 톤 */
+body .bcf12-zone-table th, body .bcf12-zone-table td { border-color:#d9dee3; }
+body .bcf12-zone-table thead tr th, body .bcf12-zone-table thead tr th.th-empty { background:#e9edf1; color:#1d2733; font-weight:700; border-color:#d9dee3; }
+body .bcf12-zone-table tbody tr td.row-label { background:#f5f7f9; color:#4d5966; font-weight:600; }
+
+/* 값 없음("--")은 흰 칸, 해당 없음은 빗금 칸으로 구분 */
+body .zbox.empty, body .zbox6.empty, body .zbox7.empty, body .zbox12.empty {
+  background:repeating-linear-gradient(135deg, #f5f7f9 0 4px, #e9edf1 4px 5px); color:transparent; }
+/* 현재 경보 없음 문구 — 흐리지 않게 */
+body [class*="alarm-body"] .tabulator-placeholder span, body [class*="alarm-body"] .tabulator-placeholder .tabulator-placeholder-contents { color:#5a6572 !important; }
+
+/* ══ 설비 상세 v3 — 높이 적응 · 여백 축소 ══ */
+body .page-wrap { padding: 12px 20px 12px; }
+body .bcf-nav { margin-bottom: 8px; }
+body .bcf-top-row { flex: 1 1 0; min-height: 0; }
+body [class*="tpi-unit"], body [class*="tp-unit"] { font-size: 11px; }
 </style>
 
 <body>
@@ -875,7 +1113,7 @@
     layout:        'fitColumns',
     headerVisible: false,
     placeholder:   '현재 경보 없음',
-    rowHeight:     52,
+    rowHeight:     36,
     data:          [],
     columns: [
       {
@@ -913,6 +1151,70 @@
   fetchAlarms();
   setInterval(fetchData,  INTERVAL);
   setInterval(fetchAlarms, INTERVAL);
+})();
+</script>
+<script>
+/* 설비 상세 — 현재 호기 표시 · 글씨 칸 맞춤(보이는 크기 12px 목표) · 화면 높이 맞춤(스크롤 없이) */
+(function () {
+  var TARGET = 12;            /* 화면에서 보이는 글씨 목표 크기(px) */
+  var SEL = '[class*="auto-item"], td.row-label, .tp-lbl, [class*="tpi-lbl"], [class*="zone-table"] thead th';
+  function zoomOf(el) {
+    var z = 1;
+    for (var p = el; p && p !== document.documentElement; p = p.parentElement) {
+      var v = parseFloat(getComputedStyle(p).zoom); if (v && v !== 1) z *= v;
+    }
+    return z;
+  }
+  function fitText(el, min) {
+    el.style.fontSize = '';
+    var base = parseFloat(getComputedStyle(el).fontSize);
+    var fs = Math.min(Math.max(base, TARGET / zoomOf(el)), base * 1.4), n = 0;
+    if (fs !== base) el.style.fontSize = fs + 'px';
+    while ((el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 1) && fs > min && n++ < 40) {
+      fs -= 0.5; el.style.fontSize = fs + 'px';
+    }
+  }
+  function fitPage() {
+    var pw = document.querySelector('.page-wrap'); if (!pw) return;
+    /* 번호 막대(nav)는 줄이지 않음. 설비 화면은 최소 높이(HMIN) 기준으로만 줄이고,
+       화면이 더 크면 확대하지 않고 패널 높이를 늘려 빈 공간을 채움 */
+    var HMIN = 780;
+    var nav = pw.querySelector('.bcf-nav');
+    var kids = [].filter.call(pw.children, function (c) { return c.tagName !== 'SCRIPT' && c.tagName !== 'STYLE' && c !== nav; });
+    var g = pw.querySelector('[class^="group-"]') || kids[0];
+    kids.forEach(function (k) { k.style.zoom = ''; });
+    if (nav) nav.style.zoom = '';
+    g.style.height = '';
+    pw.style.overflowY = 'hidden';
+    var cs = getComputedStyle(pw);
+    var padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    var navH = nav ? nav.offsetHeight + (parseFloat(getComputedStyle(nav).marginBottom) || 0) : 0;
+    var avail = pw.clientHeight - padV - navH - 1;
+    var z = Math.max(0.6, Math.min(1, avail / HMIN));
+    for (var i = 0; i < 4; i++) {
+      kids.forEach(function (k) { k.style.zoom = z < 1 ? z : ''; });
+      g.style.height = Math.max(HMIN, Math.floor(avail / z)) + 'px';
+      var over = pw.scrollHeight - pw.clientHeight;
+      if (over <= 0 || z <= 0.6) break;
+      z = Math.max(0.6, z * (avail - over) / avail);
+    }
+  }
+  function markCurrent() {
+    var m = location.pathname.match(/BCF_(\d+)/); if (!m) return;
+    [].forEach.call(document.querySelectorAll('.bcf-tab'), function (t, i) {
+      var on = (i + 1 === +m[1]); t.classList.toggle('active', on);
+      if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    });
+  }
+  function run() {
+    markCurrent();
+    fitPage();
+    [].forEach.call(document.querySelectorAll(SEL), function (e) { fitText(e, 9); });
+    fitPage();
+    [].forEach.call(document.querySelectorAll(SEL), function (e) { fitText(e, 9); });
+  }
+  window.addEventListener('load', function () { setTimeout(run, 150); setTimeout(run, 900); });
+  window.addEventListener('resize', run);
 })();
 </script>
 </body>

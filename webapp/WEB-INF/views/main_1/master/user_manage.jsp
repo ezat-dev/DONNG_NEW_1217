@@ -1,24 +1,39 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ include file="../common_style.jsp" %>
+<style>/* 무채색 통일 — 이 화면의 강조색(파랑)을 진회색으로, 바깥 바탕을 공통 회색으로 */
+:root{--primary:#343b45;--primary-d:#1d2530;--primary-l:#f1f3f5;--primary-m:#c7cdd4}
+html,body{background:#f3f4f6}</style>
 <style>
 .modal-overlay { display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;align-items:center;justify-content:center; }
 .modal-overlay.show { display:flex; }
-.modal-box { background:var(--white);border-radius:14px;padding:28px 32px;width:500px;box-shadow:0 8px 40px rgba(0,0,0,.18);max-height:90vh;overflow-y:auto; }
-.modal-title { font-size:16px;font-weight:700;margin-bottom:20px;color:var(--text); }
+.modal-box { background:var(--white);padding:26px 28px;width:500px;box-shadow:0 8px 40px rgba(0,0,0,.18);max-height:90vh;overflow-y:auto; }
+.modal-title { font-size:15px;font-weight:700;margin-bottom:18px;color:var(--text); }
 .modal-grid  { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
 .modal-actions { display:flex;justify-content:flex-end;gap:8px;margin-top:24px; }
 .search-bar { display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap; }
-.btn-danger { padding:4px 10px;border-radius:6px;border:1px solid var(--red);background:none;color:var(--red);font-size:12px;cursor:pointer;transition:all .13s; }
+.btn-danger { padding:4px 10px;border:1px solid var(--red);background:none;color:var(--red);font-size:12px;cursor:pointer;transition:all .13s; }
 .btn-danger:hover { background:var(--red-l); }
+/* 관리 열 버튼 — 같은 크기 · 회색 테두리, 삭제만 마우스를 올릴 때 빨강 */
+.row-acts { display:flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap; }
+/* 관리 열 — 머리 · 칸 모두 가운데 */
+th:last-child { text-align:center; }
+.row-btn svg { display:block; pointer-events:none; }
+.row-btn {
+  display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; padding:0; border:1px solid #c7cdd4; border-radius:2px;
+  background:#fff; color:#1d2733; font-family:inherit; font-size:12px; font-weight:500; line-height:1; cursor:pointer;
+  transition:background .13s, border-color .13s, color .13s;
+}
+.row-btn:hover { background:#f1f3f5; border-color:#9aa3ad; }
+.row-btn:focus-visible { outline:2px solid #1d2733; outline-offset:1px; }
+.row-btn-del:hover { background:#fff5f5; border-color:#d97979; color:#b91c1c; }
 </style>
 <body>
 <div class="page-wrap">
   <div class="page-header">
     <div>
-      <div class="page-title">사용자 관리</div>
-      <div class="page-sub">tb_company_employee · 전체 <strong id="totalCnt">0</strong>명</div>
+      <div class="page-title">사용자 관리<span class="ph-meta">전체 <strong id="totalCnt">0</strong>명</span></div>
     </div>
-    <button class="btn-primary" onclick="openModal()" data-perm="add">➕ 사용자 추가</button>
+    <button class="btn-primary" onclick="openModal()" data-perm="add">+ 사용자 추가</button>
   </div>
 
   <div class="card">
@@ -48,7 +63,7 @@
 <!-- 추가/수정 모달 -->
 <div class="modal-overlay" id="empModal">
   <div class="modal-box">
-    <div class="modal-title" id="modalTitle">➕ 사용자 추가</div>
+    <div class="modal-title" id="modalTitle">사용자 추가</div>
     <input type="hidden" id="fEmpId">
     <div class="modal-grid">
       <div class="form-field">
@@ -131,13 +146,13 @@ function renderTable(){
       + '<td>'+ esc(r.title_name) +'</td>'
       + '<td style="font-size:12px">'+ esc(r.mobile_no) +'</td>'
       + '<td style="font-size:12px">'+ esc(r.direct_no) +'</td>'
-      + '<td style="font-size:11px;color:var(--muted)">'+ esc(r.reg_date) +'</td>'
+      + '<td style="font-size:12px;color:var(--muted)">'+ esc(r.reg_date) +'</td>'
       + '<td><span class="badge '+(active?'badge-ok':'badge-off')+'">'+(active?'활성':'비활성')+'</span></td>'
-      + '<td style="display:flex;gap:4px">'
-      +   (canEdit ? '<button class="btn-outline btn-sm" onclick="openEdit('+ r.emp_id +')">수정</button>' : '')
-      +   (canEdit ? '<button class="btn-outline btn-sm" style="color:var(--orange);border-color:var(--orange)" onclick="toggleEmp('+ r.emp_id +')">'+(active?'비활성화':'활성화')+'</button>' : '')
-      +   (canDel  ? '<button class="btn-danger btn-sm" onclick="deleteEmp('+ r.emp_id +', \''+ esc(r.emp_name) +'\')">삭제</button>' : '')
-      + '</td>'
+      + '<td><div class="row-acts">'
+      +   (canEdit ? '<button class="row-btn" title="수정" aria-label="수정" onclick="openEdit('+ r.emp_id +')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button>' : '')
+      +   (canEdit ? '<button class="row-btn" title="'+(active?'비활성화':'활성화')+'" aria-label="'+(active?'비활성화':'활성화')+'" onclick="toggleEmp('+ r.emp_id +')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.5 6.5a7 7 0 1 0 11 0"/></svg></button>' : '')
+      +   (canDel  ? '<button class="row-btn row-btn-del" onclick="deleteEmp('+ r.emp_id +', \''+ esc(r.emp_name) +'\')" title="삭제" aria-label="삭제"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>' : '')
+      + '</div></td>'
       + '</tr>';
   });
   document.getElementById('empBody').innerHTML = html;
@@ -145,7 +160,7 @@ function renderTable(){
 
 /* ── 모달 열기 (추가) ── */
 function openModal(){
-  document.getElementById('modalTitle').textContent = '➕ 사용자 추가';
+  document.getElementById('modalTitle').textContent = '사용자 추가';
   document.getElementById('pwHint').textContent = '(필수)';
   document.getElementById('fEmpId').value = '';
   document.getElementById('fId').value    = '';
@@ -162,7 +177,7 @@ function openModal(){
 function openEdit(empId){
   var r = empData.find(function(e){ return e.emp_id == empId; });
   if(!r) return;
-  document.getElementById('modalTitle').textContent = '✏️ 사용자 수정';
+  document.getElementById('modalTitle').textContent = '사용자 수정';
   document.getElementById('pwHint').textContent = '(빈칸이면 유지)';
   document.getElementById('fEmpId').value = r.emp_id;
   document.getElementById('fId').value    = r.id || '';
